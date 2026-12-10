@@ -527,3 +527,5 @@ input,select{border-color:#aa966d;box-shadow:inset 0 1px 3px #846b3e22}
  #bunker .bkTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .restartBtn{font-size:13px;padding:6px 9px;min-height:36px}
 }
+.fateBox{background:#fff8e6;border:2px dashed #e0b44a;border-radius:12px;padding:8px 12px;margin:6px 0;text-align:left;color:#3a2a14}
+.fateBox h4{margin:0 0 4px;font-size:16px}.fateBox ul{margin:0;padding-left:4px;list-style:none;font-size:14px;line-height:1.5}.fateBox p{margin:4px 0 0;font-size:13px;font-weight:700;color:#8a5a00}

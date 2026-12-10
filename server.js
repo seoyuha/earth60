@@ -91,9 +91,9 @@ io.on('connection', sock => {
     if (d.type === 'death') s.deaths++;
     if (d.type === 'day') s.bestDay = Math.max(s.bestDay, d.day | 0);
     if (d.type === 'ending') {
-      const rank = { true: 3, normal: 2, gray: 1 };
-      s.bestDay = Math.max(s.bestDay, d.day | 0); s.endings.push(d.ending);
-      if ((rank[d.ending] || 0) > (rank[s.bestEnding] || 0)) s.bestEnding = d.ending;
+      const rank = k => ({ true: 4, normal: 3, gray: 2, space: 2, bad: 1 })[String(k || '').split('_')[0]] || 0;
+      s.bestDay = Math.max(s.bestDay, d.day | 0); s.endings.push(String(d.ending).slice(0, 20));
+      if (rank(d.ending) > rank(s.bestEnding)) s.bestEnding = String(d.ending).slice(0, 20);
       s.bestProjects = Math.max(s.bestProjects, d.projects | 0);
     }
     sendPlayers(me.R);

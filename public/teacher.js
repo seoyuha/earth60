@@ -90,7 +90,7 @@
 
   /* ---------- 학생 카드 ---------- */
   const PH = { lobby: '대기실', scav: '60초 대피 중', bunker: '벙커 생활', dead: '쓰러짐 → 다시 시작', ending: '결말 도착' };
-  const ENDK = { true: '진엔딩', normal: '일반 엔딩', gray: '불완전 엔딩' };
+  const ENDK = {}; Object.keys(E.ENDINGS).forEach(k => ENDK[k] = E.ENDINGS[k].short);
   function phaseText(s) {
     if (!s) return ['lobby', '접속 대기'];
     if (s.ph === 'scav') return ['scav', (s.started ? '🚨 대피 ' + Math.ceil(s.t) + '초' : '🚨 출발 준비') + ' · 📦' + s.saved + ' 👪' + s.fam];

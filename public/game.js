@@ -333,7 +333,7 @@
     const journeyLabels = finalDay ? ['생존 일기','마지막 영어 미션','최종 결과'] : ['생존 일기','영어 미션','환경 사건','복원 작업'];
     $('#bkJourney').classList.toggle('finalDay', finalDay);
     $('#bkJourney').innerHTML = journeyLabels.map((label,i) => '<span class="'+(i===phase?'current':i<phase?'complete':'')+'">'+(i<phase?'✓ ':String(i+1)+'. ')+label+'</span>').join('');
-    $('#bkPeople').innerHTML = '<img src="' + charImg(S.char) + '" title="나">' + R.famChars.map(c => '<img src="' + charImg(c) + '">').join('') + R.missing.map(c => '<img class="miss" src="' + charImg(c) + '" title="아직 못 찾은 가족">').join('');
+    $('#bkPeople').innerHTML = '<img src="' + charImg(S.char) + '" title="나">' + R.famChars.map(c => '<img src="' + charImg(c) + '">').join('') + R.missing.map(c => '<img class="miss" src="' + charImg(c) + '" title="아직 못 찾은 가족">').join('') + (R.lost || []).map(c => '<img class="miss lost" src="' + charImg(c) + '" title="벙커를 떠난 가족">').join('');
     $('#bkStats').innerHTML = statBars(R.delta);
     $('#bkProj').innerHTML = E.PROJECTS.map(p => '<div class="proj '+(R.proj[p.id]>=3?'mastered':'')+'"><div class="nm"><span>' + (R.proj[p.id]>=3?medal(p):p.icon) + ' ' + p.ko + '</span><span>' + R.proj[p.id] + '/3</span></div><div class="st">' + [0, 1, 2].map(i => '<i class="' + (i < R.proj[p.id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
     $('#bkItems').innerHTML = E.ITEMS.filter(i => i.id !== 'water' && i.id !== 'food' && i.id !== 'battery').map(i => '<span class="inv ' + (has(i.id) ? '' : 'miss') + '" title="' + esc(i.use) + '">' + itemIcon(i.id) + esc(i.ko) + '</span>').join('') + (count('firstaid') > 1 ? '<span class="inv">구급상자 ×' + count('firstaid') + '</span>' : '');
@@ -357,11 +357,11 @@
   function card(html) { $('#bkCard').innerHTML = html; }
   // Reuse approved portraits and bunker artwork; never alter character identity or game state.
   function livingScene(R) {
-    const ids = [S.char, ...R.famChars, ...R.missing];
+    const lost = R.lost || [], ids = [S.char, ...R.famChars, ...R.missing, ...lost];
     return '<section class="livingScene" aria-label="벙커 가족 현황"><img class="livingBackdrop" src="img/scene/bunker.jpg" alt="벙커 내부"><div class="livingCaption"><strong>생존 연구 벙커</strong><span>함께 대피한 가족 ' + R.people + '명</span></div><div class="livingPeople">' + ids.map(id => {
       const c = E.CHARS.find(x => x.id === id); if (!c) return '';
-      const missing = R.missing.includes(id);
-      return '<div class="livingPerson ' + (missing ? 'absent' : '') + '"><img src="' + charImg(id) + '" alt=""><b>' + esc(c.name) + '</b><small>' + (missing ? '구조 필요' : id === S.char ? '나 · 벙커' : '벙커') + '</small></div>';
+      const missing = R.missing.includes(id), gone = lost.includes(id) && !R.famChars.includes(id);
+      return '<div class="livingPerson ' + (missing || gone ? 'absent' : '') + '"><img src="' + charImg(id) + '" alt=""><b>' + esc(c.name) + '</b><small>' + (gone ? '떠남 · 소식 없음' : missing ? '구조 필요' : id === S.char ? '나 · 벙커' : '벙커') + '</small></div>';
     }).join('') + '</div></section>';
   }
   function renderCard() {
@@ -442,6 +442,7 @@
       // A repeated request after reconnect may replay the earlier clicked choice.
       if(Number.isInteger(r.choice))i=r.choice;
       q.picked.push(i);
+      if (q.picked.length === 1) { R.qTot = (R.qTot || 0) + 1; if (r.correct) R.qOk = (R.qOk || 0) + 1; }
       if (r.correct) {
         const first = q.picked.length === 1 || q.nbSave;
         const gain = first ? 2 : 1; R.energy += gain; q.done = true; q.ans = i;
@@ -499,6 +500,10 @@
       let r = c.r;
       if (c.fam) { if (R.missing.length) { const ch = R.missing.shift(); R.famChars.push(ch); R.people++; r += ' 👪 ' + E.CHARS.find(x => x.id === ch).name + '이(가) 돌아왔어요!'; } else { const dd = applyEff({ food: 8 }); Object.assign(d, dd); r += ' (가족은 모두 있어서 이웃이 식량을 나눠 줬어요)'; } }
       R.evDone = { i: +b.dataset.i, r, d }; R.delta = d; say(c.en);
+      // 선택 기록: 작은 선택이 결말을 바꿈
+      const ef = c.eff || {}, sc = (ef.energy || 0) * 3 - (ef.pol || 0) * 2 + ((ef.health || 0) + (ef.air || 0)) / 4 + (c.fam ? 4 : 0);
+      R.choices = R.choices || []; R.choices.push({ day: R.day, t: e.t, en: c.en, ko: c.ko, s: sc });
+      if (c.flag) { R.flags = R.flags || []; if (!R.flags.includes(c.flag)) R.flags.push(c.flag); }
       save(); renderBunker(); snapBunker({ evPick: c.en });
       if (R.stats.health <= 0) setTimeout(() => die('event', '가족 건강이 0이 되었어요.'), 900);
     });
@@ -584,7 +589,14 @@
     if (st.pol > 85) h -= 2;
     Object.assign(d, applyEff({ health: h }));
     R.delta = d;
-    const lowWarn = bad.length ? '⚠ ' + bad.join('·') + '이(가) 바닥났어요! 가족 건강이 크게 줄었어요.' : '';
+    let lowWarn = bad.length ? '⚠ ' + bad.join('·') + '이(가) 바닥났어요! 가족 건강이 크게 줄었어요.' : '';
+    // 자원이 바닥난 밤에는 가족 한 명이 벙커를 떠나 돌아오지 않을 수 있음(원작처럼 '사라짐'으로만 표현)
+    if (bad.length && R.famChars.length && st.health > 0 && Math.random() < (st.health < 30 ? 0.6 : 0.35)) {
+      const ch = R.famChars.splice(Math.floor(Math.random() * R.famChars.length), 1)[0];
+      R.lost = R.lost || []; R.lost.push(ch); R.people = Math.max(1, R.people - 1);
+      const nm = (E.CHARS.find(x => x.id === ch) || {}).name || '가족';
+      lowWarn += ' 🌫 그날 밤, ' + nm + '이(가) ' + bad[0] + '을(를) 찾으러 몰래 벙커 밖으로 나갔어요. 아침이 되어도 돌아오지 않았어요…';
+    }
     R.log.push('지난밤: ' + Object.keys(d).filter(k => d[k]).map(k => (E.STATS.find(s => s[0] === k) || [k, k])[1] + ' ' + (d[k] > 0 ? '+' : '') + Math.round(d[k])).join(', ') + (lowWarn ? ' — ' + lowWarn : ''));
     if (R.log.length > 30) R.log.shift();
     if (st.health <= 0) { renderBunker(); setTimeout(() => die('night', '밤사이 ' + (bad.join('·') || '자원') + ' 부족으로 가족 건강이 0이 되었어요.'), 600); return; }
@@ -599,19 +611,44 @@
   function finishCampaign() {
     const R = S.run;
     const done = E.PROJECTS.filter(p => R.proj[p.id] >= 3).length;
-    const ending = done >= 4 && R.stats.health >= 30 ? 'true' : done >= 2 ? 'normal' : 'gray';
-    R.phase = 'ending'; R.ending = ending; R.done = done;
+    const pick = E.pickEnding(R), ending = pick.id;
+    R.phase = 'ending'; R.ending = ending; R.done = done; R.endText = pick.text;
     sock.emit('run', { type: 'ending', ending, day: R.day, projects: done });
     save(); showEnding(false);
   }
+  function seenEndings(id) { // 이 기기에서 본 결말 수
+    let a = []; try { a = JSON.parse(localStorage.getItem('e60endings') || '[]'); } catch (e) { }
+    if (id && !a.includes(id)) { a.push(id); try { localStorage.setItem('e60endings', JSON.stringify(a)); } catch (e) { } }
+    return a.filter(k => k !== 'normal' && E.ENDINGS[k]).length;
+  }
+  function totalEndings() { return Object.keys(E.ENDINGS).filter(k => k !== 'normal').length;
+  }
+  function fateHtml(R) { // 미래를 바꾼 선택 + 만약에
+    const ch = (R.choices || []).slice().filter(c => c.day < (S.room ? S.room.days : 99));
+    const best = ch.slice().sort((a, b) => b.s - a.s)[0], worst = ch.slice().sort((a, b) => a.s - b.s)[0];
+    const li = [];
+    if (best && best.s > 0) li.push('<li>👍 DAY ' + best.day + ' ' + esc(best.t) + ' — <b>"' + esc(best.en) + '"</b> 이 선택이 미래를 밝게 했어요.</li>');
+    if (worst && worst.s < 0 && worst !== best) li.push('<li>⚠ DAY ' + worst.day + ' ' + esc(worst.t) + ' — <b>"' + esc(worst.en) + '"</b> 이 선택이 미래를 어둡게 했어요.</li>');
+    const lost = (R.lost || []).filter(c => !R.famChars.includes(c));
+    if (lost.length) li.push('<li>🌫 물·식량·공기가 하루만 더 남아 있었다면 ' + esc(lost.map(c => (E.CHARS.find(x => x.id === c) || {}).name).join('·')) + '은(는) 벙커를 떠나지 않았을 거예요.</li>');
+    // 만약에: 프로젝트 하나를 더 끝냈다면?
+    const tierRank = { true: 4, normal: 3, gray: 2, bad: 1 }, cur = E.ENDINGS[R.ending] || {};
+    const open = E.PROJECTS.filter(p => R.proj[p.id] < 3).sort((a, b) => R.proj[b.id] - R.proj[a.id])[0];
+    if (open) {
+      const alt = E.pickEnding(Object.assign({}, R, { proj: Object.assign({}, R.proj, { [open.id]: 3 }) }));
+      if ((tierRank[alt.tier] || 0) > (tierRank[cur.tier] || 0) || (alt.id !== R.ending && alt.tier === cur.tier)) li.push('<li>🔮 만약 <b>' + esc(open.ko) + '</b>를 끝까지 해냈다면 <b>' + esc(E.ENDINGS[alt.id].ko) + '</b>이(가) 되었을 거예요.</li>');
+    }
+    return li.length ? '<div class="fateBox"><h4>🔀 나의 선택이 만든 미래</h4><ul>' + li.join('') + '</ul><p>작은 선택 하나가 미래를 크게 바꿔요. 지금의 선택이 중요해요!</p></div>' : '';
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.E60DBG.end = (patch) => { Object.assign(S.run, patch); const pk = E.pickEnding(S.run); S.run.ending = pk.id; S.run.endText = pk.text; S.run.done = pk.done; S.run.phase = 'ending'; showEnding(true); return pk.id; };
   function showEnding(resumed) {
-    const R = S.run, en = E.ENDINGS[R.ending];
+    const R = S.run, en = E.ENDINGS[R.ending] || E.ENDINGS.gray;
     clearAchievement();
     snap({ ph: 'ending', ending: R.ending, done: R.done, day: R.day, name: S.name });
     if (!resumed) SFX.ok();
     show('bunker');
     renderBunker(true);
-    overlay('<img class="endImg" src="img/scene/' + en.img + '.jpg" alt=""><h2>' + esc(en.ko) + '</h2><p style="font-size:18px">' + esc(en.text) + '</p><p>완성한 프로젝트 <b>' + R.done + '/4</b> · ' + R.day + '일 생존</p><div class="endingMedals" aria-label="복원 프로젝트 결과">' + E.PROJECTS.map(p=>'<div class="'+(R.proj[p.id]>=3?'earned':'pending')+'">'+medal(p)+'<span>'+esc(p.ko)+'</span><b>'+R.proj[p.id]+'/3</b></div>').join('') + '</div><p class="muted">한 번 더 도전해서 더 좋은 결말을 만들어 볼까요?</p><button class="btn yellow big" id="again2">처음부터 다시 도전 ▶</button>');
+    overlay('<img class="endImg" src="img/scene/' + en.img + '.jpg" alt=""><h2>' + esc(en.ko) + '</h2><p style="font-size:18px">' + esc(R.endText || en.text) + '</p>' + fateHtml(R) + '<p>완성한 프로젝트 <b>' + R.done + '/4</b> · ' + R.day + '일 생존</p><div class="endingMedals" aria-label="복원 프로젝트 결과">' + E.PROJECTS.map(p=>'<div class="'+(R.proj[p.id]>=3?'earned':'pending')+'">'+medal(p)+'<span>'+esc(p.ko)+'</span><b>'+R.proj[p.id]+'/3</b></div>').join('') + '</div><p class="muted">결말은 모두 ' + totalEndings() + '가지! 내가 찾은 결말 <b>' + seenEndings(R.ending) + '/' + totalEndings() + '</b> · 다시 도전해서 다른 이야기를 만나 볼까요?</p><button class="btn yellow big" id="again2">처음부터 다시 도전 ▶</button>');
     $('#again2').onclick = () => { if (S.paused) return toast('선생님이 멈춰 두었어요.'); newRun(true); };
   }
 })();

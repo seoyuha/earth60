@@ -221,7 +221,7 @@
       { en: 'Fix the fan with the power on.', ko: '전원을 켠 채로 고쳐요.', eff: { health: -15 }, r: '찌릿! 순서가 틀렸어요. 먼저 전원을 꺼야 해요.' },
       { en: 'Hit the fan hard.', ko: '환풍기를 세게 때려요.', eff: { air: -6 }, r: '더 망가졌어요.' }] },
     { t: '바깥의 무전', en: '"Hello? Is anyone there? We need help."', ko: '"여보세요? 누구 있어요? 도와주세요."', c: [
-      { en: 'Yes, we are here. Where are you?', ko: '네, 여기 있어요. 어디 계세요?', need: 'radio', fam: 1, eff: { energy: 1 }, r: '무전으로 길을 알려 줬어요. 놓친 가족이 있었다면 벙커로 돌아와요!' },
+      { flag: 'answered', en: 'Yes, we are here. Where are you?', ko: '네, 여기 있어요. 어디 계세요?', need: 'radio', fam: 1, eff: { energy: 1 }, r: '무전으로 길을 알려 줬어요. 놓친 가족이 있었다면 벙커로 돌아와요!' },
       { en: 'Sorry, I can\'t hear you.', ko: '미안해요, 잘 안 들려요.', eff: {}, r: '무전이 끊겼어요.' },
       { en: 'Turn off the radio.', ko: '라디오를 꺼요.', eff: { power: 3 }, r: '전력을 조금 아꼈어요.' }] },
     { t: '첫 지상 탐사', img: 'explore', en: 'Find the place with the dirtiest air.', ko: '공기가 가장 더러운 곳을 찾아요.', c: [
@@ -265,7 +265,7 @@
       { en: 'Plant plastic flowers.', ko: '플라스틱 꽃을 꽂아요.', eff: { pol: 2 }, r: '보기엔 예쁘지만 자연은 회복되지 않아요.' },
       { en: 'Pick all the flowers.', ko: '꽃을 모두 꺾어요.', eff: { pol: 1 }, r: '남은 꽃마저 사라졌어요.' }] },
     { t: '이웃의 구조 요청', en: '"We have no water. Can you share some?"', ko: '"물이 없어요. 조금 나눠 줄 수 있나요?"', c: [
-      { en: 'Sure. Here you are.', ko: '물론이죠. 여기 있어요.', eff: { water: -10, energy: 3, health: 5 }, r: '이웃이 고마워하며 복원을 돕기로 했어요!' },
+      { flag: 'kind', en: 'Sure. Here you are.', ko: '물론이죠. 여기 있어요.', eff: { water: -10, energy: 3, health: 5 }, r: '이웃이 고마워하며 복원을 돕기로 했어요!' },
       { en: 'Let\'s trade. Do you have batteries?', ko: '바꿔요. 배터리 있어요?', eff: { water: -8, power: 15 }, r: '물과 배터리를 바꿨어요.' },
       { en: 'Sorry, we can\'t.', ko: '미안해요, 안 돼요.', eff: {}, r: '이웃이 슬프게 돌아갔어요.' }] },
     { t: '복원 작전 점검', img: 'stage2', en: 'Compare: The air is cleaner than before. The river is still dirty.', ko: '비교: 공기는 전보다 깨끗해요. 강은 아직 더러워요.', c: [
@@ -279,7 +279,7 @@
     { t: '도시의 선택', en: 'We have money for only one thing. What should we build?', ko: '한 가지만 지을 돈이 있어요. 무엇을 지을까요?', c: [
       { en: 'Build a recycling center.', ko: '재활용 센터를 지어요.', eff: { pol: -5, energy: 1 }, r: '쓰레기가 자원이 되었어요!' },
       { en: 'Repair the water plant.', ko: '정수장을 고쳐요.', eff: { water: 15, pol: -2 }, r: '깨끗한 물이 늘었어요.' },
-      { en: 'Build a bigger parking lot.', ko: '더 큰 주차장을 지어요.', eff: { pol: 4 }, r: '차가 늘어 공기가 나빠졌어요.' }] },
+      { flag: 'parking', en: 'Build a bigger parking lot.', ko: '더 큰 주차장을 지어요.', eff: { pol: 4 }, r: '차가 늘어 공기가 나빠졌어요.' }] },
     { t: '정화 시스템 연결', img: 'stage4', en: 'Connect the air, water, waste, and green systems.', ko: '공기·물·쓰레기·초록 시스템을 하나로 연결해요.', c: [
       { en: 'Connect all the systems.', ko: '모든 시스템을 연결해요.', minPower: 25, eff: { power: -20, pol: -6, energy: 2 }, r: '도시 전체가 함께 깨끗해지기 시작했어요!' },
       { en: 'Turn everything off.', ko: '모두 꺼요.', eff: { power: 10 }, r: '전력은 아꼈지만 정화가 멈췄어요.' },
@@ -307,12 +307,57 @@
   };
   const STATS = [['air', '공기', '🌬️', '#5fb7ff'], ['water', '물', '💧', '#3a8cff'], ['power', '전력', '⚡', '#ffcc33'], ['food', '식량', '🍞', '#f39a4a'], ['health', '가족 건강', '❤️', '#ff5d6c'], ['pol', '외부 오염도', '☁️', '#9a8f86']];
 
+  // 결말 18가지. tier(true/normal/gray)는 순위·결과표용, id는 이야기
   const ENDINGS = {
-    true: { ko: '진엔딩 · 다시 푸른 지구', img: 'end_true', text: '네 가지 복원 프로젝트를 모두 끝냈어요. 도시가 다시 푸르게 살아나요!' },
-    normal: { ko: '일반 엔딩 · 다시 시작하는 도시', img: 'end_normal', text: '두 가지 이상 복원했어요. 안전한 곳부터 생활이 다시 시작돼요.' },
-    gray: { ko: '불완전 엔딩 · 회색빛 하늘', img: 'end_gray', text: '살아남았지만 오염원이 많이 남았어요. 벙커를 정비하고 다시 도전해요.' }
+    true: { tier: 'true', short: '진엔딩', ko: '진엔딩 · 다시 푸른 지구', img: 'end_true', text: '네 가지 복원 프로젝트를 모두 끝냈어요. 벙커 문을 열자 파란 하늘과 맑은 강이 우리를 반겨요. 도시가 다시 푸르게 살아나요!' },
+    true_hero: { tier: 'true', short: '진엔딩 · 영어 환경 영웅', ko: '진엔딩 · 영어 환경 영웅', img: 'end_true_s', text: '지구를 되살렸을 뿐 아니라 영어 미션도 거의 다 한 번에 맞혔어요! 세계 환경 회의에 초대받아 영어로 우리 도시의 복원 이야기를 들려줘요. "We saved our Earth together!"' },
+    true_family: { tier: 'true', short: '진엔딩 · 온 가족의 푸른 지구', ko: '진엔딩 · 온 가족의 푸른 지구', img: 'end_true_s', text: '한 명도 놓치지 않고 온 가족이 함께 벙커를 나왔어요. 강가에서 다 같이 소풍을 하며 약속해요. 다시는 지구를 아프게 하지 않기로!' },
+    normal_tired: { tier: 'normal', short: '일반 · 지친 영웅', ko: '일반 엔딩 · 지친 영웅', img: 'stage4', text: '네 가지 복원을 모두 끝냈지만 가족들이 너무 지쳤어요. 도시는 푸르게 돌아왔는데, 가족은 한동안 병원에서 쉬어야 해요. 다음엔 건강도 꼭 챙겨요!' },
+    normal_almost: { tier: 'normal', short: '일반 · 한 걸음 남은 지구', ko: '일반 엔딩 · 한 걸음 남은 지구', img: 'stage3', text: '세 가지 복원을 끝냈어요! 도시 대부분이 살아났지만 아직 {miss} 일이 남았어요. 이웃들과 힘을 모으면 곧 끝낼 수 있을 거예요.' },
+    normal_water: { tier: 'normal', short: '일반 · 강가의 마을', ko: '일반 엔딩 · 강가의 마을', img: 'stage2', text: '강이 다시 맑아졌어요. 물고기가 돌아오고 사람들이 강가에 모여 작은 마을을 다시 세워요. 깨끗한 물이 새로운 시작이 되었어요.' },
+    normal_green: { tier: 'normal', short: '일반 · 새싹 도시', ko: '일반 엔딩 · 새싹 도시', img: 'stage3', text: '우리가 심은 씨앗이 싹을 틔웠어요. 회색 거리 사이로 초록 새싹이 자라나고, 아이들이 나무 이름을 영어로 외우며 놀아요.' },
+    normal_air: { tier: 'normal', short: '일반 · 다시 보이는 별', ko: '일반 엔딩 · 다시 보이는 별', img: 'end_normal', text: '공장 연기가 멈추고 공기가 맑아졌어요. 그날 밤, 벙커 밖에서 몇 년 만에 처음으로 반짝이는 별을 보았어요.' },
+    normal_waste: { tier: 'normal', short: '일반 · 재활용 마을', ko: '일반 엔딩 · 재활용 마을', img: 'end_normal', text: '쓰레기 산이 사라지고 재활용 공장이 돌아가요. 버려진 물건으로 집과 놀이터를 다시 만드는 재활용 마을이 생겼어요.' },
+    normal_empty: { tier: 'normal', short: '일반 · 빈자리', ko: '일반 엔딩 · 빈자리', img: 'stage4', text: '네 가지 복원을 모두 끝내 도시는 다시 푸르러졌어요. 하지만 벙커를 떠난 {lost}의 자리는 비어 있어요. 어딘가에서 같은 하늘을 보고 있기를 바라며 창가에 꽃을 놓아 두어요.' },
+    gray_alone: { tier: 'gray', short: '불완전 · 홀로 남은 생존자', ko: '불완전 엔딩 · 홀로 남은 생존자', img: 'bunker', text: '가족들이 하나둘 벙커를 떠나고 혼자 남았어요. 텅 빈 벙커에서 라디오만 지지직거려요. 다음엔 물과 식량을 넉넉히 챙겨 모두를 지켜 내요.' },
+    space: { tier: 'gray', short: '특별 · 새로운 행성으로', ko: '특별 엔딩 · 새로운 행성으로', img: 'end_space', text: '지구의 오염은 끝내 걷히지 않았어요. 그때 라디오로 우주 정거장의 신호가 들려왔어요. 태양광으로 모은 전력으로 신호를 보내고, 가족과 함께 우주선에 올라 새로운 행성에 첫 집을 지어요. 하지만 창밖의 파란 지구를 볼 때마다 생각해요. "We will come back."' },
+    bad_storm: { tier: 'bad', short: '불행 · 지구의 분노', ko: '불행 엔딩 · 지구의 분노', img: 'end_storm', text: '오염이 끝까지 쌓이자 지구가 화를 냈어요. 하늘을 뒤덮은 거대한 폭풍이 몰아치고, 하루 만에 도시는 하얀 얼음에 덮였어요. 벙커의 불빛도 하나둘 꺼지고… 모두가 사라졌어요. 지구를 지키는 시간은 생각보다 짧아요. 다시 60초로 돌아가 이번엔 꼭 지구를 구해요!' },
+    bad: { tier: 'bad', short: '불행 · 멈춰 버린 지구', ko: '불행 엔딩 · 멈춰 버린 지구', img: 'stage1', text: '복원은 끝내 시작되지 못했어요. 오염은 더 짙어지고 벙커의 문은 다시 열리지 않았어요. 지구의 회복에 실패했어요… 하지만 이건 게임이에요! 영어 미션으로 에너지를 모아 처음부터 다시 지구를 구해 봐요.' },
+    normal_neighbors: { tier: 'normal', short: '일반 · 이웃과 함께', ko: '일반 엔딩 · 이웃과 함께 세운 마을', img: 'end_normal_s', text: '물이 부족할 때 이웃에게 나눠 준 그날을 이웃들은 잊지 않았어요. 벙커 밖으로 나오자 이웃들이 달려와 함께 복원을 도와요. 작은 친절이 마을 전체를 살렸어요.' },
+    gray_family: { tier: 'gray', short: '불완전 · 다시 만날 그날까지', ko: '불완전 엔딩 · 다시 만날 그날까지', img: 'stage2', text: '살아남았지만 아직 찾지 못한 가족이 있어요. 라디오를 켜 두고 매일 이름을 불러요. 다음엔 60초 안에 모두 함께 대피해요!' },
+    gray_one: { tier: 'gray', short: '불완전 · 작은 희망 하나', ko: '불완전 엔딩 · 작은 희망 하나', img: 'end_gray_s', text: '{done} 일은 끝냈어요! 하늘은 아직 회색이지만 작은 희망이 생겼어요. 더 많은 영어 미션으로 에너지를 모아 다시 도전해요.' },
+    gray: { tier: 'gray', short: '불완전 엔딩', ko: '불완전 엔딩 · 회색빛 하늘', img: 'end_gray', text: '살아남았지만 오염원이 많이 남았어요. 벙커를 정비하고 다시 도전해요.' },
+    normal: { tier: 'normal', short: '일반 엔딩', ko: '일반 엔딩 · 다시 시작하는 도시', img: 'end_normal', text: '두 가지 이상 복원했어요. 안전한 곳부터 생활이 다시 시작돼요.' }
   };
+  // run: {proj:{air,water,waste,green}, stats:{health}, missing:[], qOk, qTot}
+  function pickEnding(run) {
+    const P = run.proj || {}, ids = PROJECTS.filter(p => P[p.id] >= 3).map(p => p.id), n = ids.length;
+    const health = (run.stats && run.stats.health) || 0, missing = (run.missing || []).length, lost = (run.lost || []).filter(c => !(run.famChars || []).includes(c));
+    const flags = run.flags || [];
+    const cname = c => (CHARS.find(x => x.id === c) || {}).name || '가족', lostNames = lost.map(cname).join('·');
+    const acc = run.qTot ? run.qOk / run.qTot : 0;
+    const name = id => (PROJECTS.find(p => p.id === id) || {}).ko || '';
+    let id;
+    if (n >= 4 && lost.length) id = 'normal_empty';
+    else if (n >= 4) id = health < 30 ? 'normal_tired' : run.qTot >= 15 && acc >= 0.9 ? 'true_hero' : !missing ? 'true_family' : 'true';
+    else if (n === 3) id = 'normal_almost';
+    else if (n === 2 && flags.includes('kind')) id = 'normal_neighbors';
+    else if (n === 2) id = ['water', 'green', 'air', 'waste'].map(k => 'normal_' + k).find(k => ids.includes(k.slice(7)));
+    else if (n <= 1 && ((run.items || []).includes('radio') || flags.includes('answered')) && (run.items || []).includes('solar') && ((run.stats && run.stats.power) || 0) >= 50 && (run.stats.pol || 0) >= 60) id = 'space';
+    else if (n === 0 && ((run.stats && run.stats.pol) || 0) >= (flags.includes('parking') ? 90 : 98)) id = 'bad_storm';
+    else if (n === 0 && ((run.stats && run.stats.pol) || 0) >= 85) id = 'bad';
+    else if (lost.length >= 2 && !(run.famChars || []).length) id = 'gray_alone';
+    else if (missing >= 2) id = 'gray_family';
+    else if (n === 1) id = 'gray_one';
+    else id = 'gray';
+    const miss = PROJECTS.filter(p => !ids.includes(p.id)).map(p => "'" + p.ko + "'").join(', ');
+    const done = ids.map(k => "'" + name(k) + "'").join(', ');
+    let text = ENDINGS[id].text.replace('{miss}', miss).replace('{done}', done).replace('{lost}', lostNames);
+    if (lost.length && !['normal_empty', 'gray_alone', 'space', 'bad_storm'].includes(id)) text += ' 벙커를 떠난 ' + lostNames + '은(는) 끝내 돌아오지 않았어요.';
+    return { id, tier: ENDINGS[id].tier, done: n, text };
+  }
 
-  const api = { TILE, COLS, ROWS, W, H, SCAV_TIME, BAG, CHARS, ITEMS, ITEM, PLANS, genHouse, isBlocked, canStand, onHatch, rng, PROJECTS, EVENTS, eventFor, RULE, STATS, ENDINGS };
+
+  const api = { TILE, COLS, ROWS, W, H, SCAV_TIME, BAG, CHARS, ITEMS, ITEM, PLANS, genHouse, isBlocked, canStand, onHatch, rng, PROJECTS, EVENTS, eventFor, RULE, STATS, ENDINGS, pickEnding };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.E60 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
