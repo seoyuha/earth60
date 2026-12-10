@@ -1,0 +1,210 @@
+/* V11 — use the generated comic-game UI art as scalable image skins.
+   Nine-slice sprites preserve corners without stretching text or changing layout. */
+:root{
+ --plate-light:url(img/ui/hd/plate_cream.png);
+ --plate-gold:url(img/ui/hd/plate_gold.png);
+ --plate-red:url(img/ui/hd/plate_red.png);
+ --plate-teal:url(img/ui/hd/plate_teal.png);
+ --pill-blue:url(img/ui/hd/pill_blue.png);
+ --pill-green:url(img/ui/hd/pill_green.png);
+ --pill-yellow:url(img/ui/hd/pill_yellow.png);
+ --frame-light:url(img/ui/hd/panel_frame_v11.webp);
+}
+.btn:not(.imgBtn),#teacher .tHead .btn.ghost,#bunker .restartBtn,#scav .restartBtn{
+ --skin:var(--plate-light);background:transparent;color:#292017;border-color:transparent;
+ border-image:var(--skin) 24 fill / 10px stretch;box-shadow:0 3px 4px #0004;
+ text-shadow:0 1px #fffa;transition:filter .15s,transform .12s;
+}
+.btn.yellow,#teacher .btn.yellow{--skin:var(--plate-gold);color:#3c2404}
+.btn.green,#teacher .btn.green{--skin:var(--pill-green);color:#152e02}
+.btn.red,#teacher .btn.red{--skin:var(--plate-red);color:#fff;text-shadow:0 1px 2px #34100b}
+.btn.blue,#teacher .btn.blue,.btn.ghost,#teacher .tHead .btn.ghost,#bunker .restartBtn,#scav .restartBtn{
+ --skin:var(--plate-teal);color:#fff3d1;text-shadow:0 1px 2px #08232c
+}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn:focus-visible{outline:3px solid #64dbd1;outline-offset:2px}
+.restartBtn{display:inline-flex;align-items:center;gap:4px}
+.restartBtn::before{content:"";width:19px;height:19px;flex:none;background:url(img/ui/hd/refresh.png) center/contain no-repeat}
+#scav .scavTop,#scav .scavBottom,#bunker .bkTop,.tHead{
+ background:linear-gradient(105deg,#102a34,#28505a 50%,#0b2b39);
+ border-image:var(--plate-teal) 25 fill / 9px stretch;
+ box-shadow:0 4px 10px #0005
+}
+#bunker .stats,#bunker .box,#bunker .journey,.specBody{
+ border-color:transparent;background:#102d39;border-image:var(--plate-teal) 24 fill / 9px stretch;
+ box-shadow:0 4px 12px #0006
+}
+#bunker .stat{background:linear-gradient(140deg,#164456,#0a2634);border-color:#77bbbc;box-shadow:inset 0 1px #86d2d650,0 2px 5px #030b10b0}
+#bunker .stat .bar,.specInfo .stat .bar{
+ border:0;border-radius:8px;background:url(img/ui/hd/gauge_track.png) center/100% 100% no-repeat;
+ padding:2px 3px;box-shadow:0 1px 2px #0008;
+}
+#bunker .stat .bar i,.specInfo .stat .bar i{
+ background-image:linear-gradient(#fff9,#fff0 45%,#001b2e61 75%,#ffffff2b)!important;box-shadow:0 0 4px #b6ffe750;border-radius:6px;
+}
+#bunker .dayBadge,.codeBox{background:transparent;border-color:transparent;border-image:var(--plate-gold) 22 fill / 12px stretch;box-shadow:none}
+#bunker .energy{background:transparent;border-image:var(--pill-green) 21 fill / 11px stretch;color:#183521;text-shadow:0 1px #d6ffbb}
+#bunker .energy b{color:#12452c}
+#bunker .journey span{border-color:transparent;background:transparent;border-image:var(--plate-teal) 25 fill / 8px stretch;color:#f8f0d4}
+#bunker .journey span.current{border-image-source:var(--plate-gold);color:#302407;text-shadow:0 1px #ffec9d}
+#bunker .journey span.complete{border-image-source:var(--pill-green);color:#17360c;text-shadow:0 1px #f0ffcd}
+#bunker .card,.panel,.spec,.resultSummary>div,.specInfo .qbox,.roomItem,.pc{
+ background:#fff5d7;border-color:transparent;border-image:var(--frame-light) 130 fill / 17px stretch;
+ box-shadow:0 6px 16px #101b2570;
+}
+#bunker .card h3,.panel h2{color:#173d46;text-shadow:0 1px #fff7}
+#bunker .card .tag,.pill{background:transparent;border-color:transparent;border-image:var(--pill-green) 21 fill / 9px stretch;color:#1d3b0a;text-shadow:0 1px #f2ffc4}
+#bunker .card .tag.blue{border-image-source:var(--pill-blue);color:#fff6d4;text-shadow:0 1px #163b45}
+#bunker .card .tag.orange{border-image-source:var(--pill-yellow);color:#513407}
+#bunker .missionProgressLabel,#bunker .missionFinished,.missionProgressLabel{
+ border-color:transparent;background:#f9e7af;border-image:var(--plate-gold) 22 fill / 9px stretch;color:#4e3309
+}
+#bunker .choice,.specInfo .choice,#bunker .act{
+ border-color:transparent;background:#fff4d1;border-image:var(--plate-light) 22 fill / 9px stretch;
+ color:#2c2a24;box-shadow:0 2px 3px #48361c44
+}
+#bunker .choice:hover:not(:disabled),#bunker .act:hover:not(:disabled){border-image-source:var(--plate-gold);background:#fff3ba}
+#bunker .choice .k{background:transparent;border-color:transparent;border-image:var(--plate-gold) 24 fill / 7px stretch;color:#3c2507;box-shadow:none}
+#bunker .choice.ok,.specInfo .choice.ok,#bunker .act.mastered:not(:disabled){border-image-source:var(--pill-green);background:#c2f682;color:#17340e}
+#bunker .choice.ok .k{background:#246a19;border-image:none;color:white}
+#bunker .choice.no,.specInfo .choice.no{border-image-source:var(--plate-red);background:#f34438;color:white}
+#bunker .choice.no .k{border-image:none;background:#772319;color:#fff}
+#bunker .choice.no small{color:#fff4d7}
+#bunker .act .cost{background:transparent;border-image:var(--pill-green) 21 fill / 7px stretch;color:#143b12;text-shadow:0 1px #e3fddc}
+#bunker .survivalJournal{border-color:transparent;border-image:var(--plate-light) 24 fill / 10px stretch;background:#f6e5bc}
+#bunker .projectMedal,.endingMedals img,#scav .bagIco img{filter:drop-shadow(0 2px 2px #0b1c27a1)}
+#bunker .proj .st i.on,.resultPips i.done,.specSteps i.done{
+ background-image:linear-gradient(#e3ff9f,#67cc32 48%,#31891a 49%,#92d847);border-color:#c0ffab;
+ box-shadow:0 0 3px #8eff7e66
+}
+#bunker .side .box h4{color:#fff2c6;text-shadow:0 1px 2px #051b26;border-bottom:1px solid #b3d3cc}
+#bunker .side .inv,#scav .slots div{border-color:#77a2a9;background:#102e3b;box-shadow:inset 0 1px 3px #0006}
+#bunker .side .inv:not(.miss){color:#fff2d1;background:linear-gradient(#355f65,#123342)}
+#bunker .side .inv.miss{opacity:.48}
+#scav .bag{border-image:var(--plate-teal) 24 fill / 10px stretch;background:#113543}
+#scav .goal .fam.ok{background:#346c34}
+#teacher{background:radial-gradient(ellipse at 20% 0%,#416c73,#122b36 70%);}
+#teacher .tTabs{background:#1c404b;padding-bottom:2px}
+#teacher .tab{border-image:var(--plate-teal) 23 fill / 9px stretch;background:transparent;color:#fff1ca}
+#teacher .tab.on{border-image-source:var(--plate-gold);color:#3b2807}
+#teacher .tWatch,#teacher .tResult{background:linear-gradient(135deg,#234952,#102c38)}
+#teacher .pc{color:#273b41;border-image-width:10px}
+#teacher .pc.sel{border-image-source:var(--plate-gold);box-shadow:0 0 0 2px #e9bf60,0 4px 12px #0006}
+#teacher .pc .kick{background:#d5e2d9}
+#teacher .spec{border-image-width:13px}
+#teacher .specHead b{color:#173c47}
+#teacher .resultSummary strong{color:#164952}
+#teacher .resultTableWrap{border:2px solid #b08f56;background:#e6d4a8}
+#teacher .tRosterCount{border-image:var(--pill-blue) 21 fill / 8px stretch;background:transparent}
+#teacher .codeBox b{color:#164f70;text-shadow:0 1px #fff7}
+#teacher .codeBox{color:#563508}
+#teacher .roomItem b{color:#164f70}
+.endingMedals>div,.lbMe{border:2px solid transparent;border-image:var(--plate-light) 24 fill / 9px stretch;background:#fff3d7}
+.endingMedals>div.earned{border-image-source:var(--plate-gold)}
+/* Keep imagery behind live text and touch hit areas; preserve V10 geometry. */
+@media(min-width:820px) and (max-width:1366px) and (orientation:landscape){
+ #bunker .stats,#bunker .box,#bunker .journey{border-image-width:6px}
+ #bunker .card,.panel{border-image-width:16px}
+ #bunker .choice,#bunker .act{border-image-width:7px}
+ #bunker .stat .bar{padding:1.5px 2px}
+ .restartBtn::before{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
+#bunker .energy,#bunker .act .cost,.pill,#teacher .tab,#scav .bag{border-style:solid;border-width:0}
+
+/* Additional illustration-sheet icons replace generic emoji without adding layout height. */
+.ui-icon{width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.22em;margin-right:2px;filter:drop-shadow(0 1px 1px #0004)}
+#bunker .side .box h4 .ui-icon{width:1.15em;height:1.15em}
+#bunker .scene{background-color:#183741}
+#bunker .livingScene{background:linear-gradient(135deg,#173942,#355d5c)}
+
+/* V11.1 visual review: complete the remaining student and teacher UI skins. */
+#teacher .pc.sel{border-image-source:var(--frame-light);box-shadow:0 0 0 2px #e9bf60,0 4px 12px #0006}
+#teacher .pc .kick{border:1px solid transparent;border-image:var(--plate-light) 24 fill / 6px stretch;background:#f6e7c5;color:#3b3727}
+#teacher .pc .kick.sure{border-image-source:var(--plate-red);background:#a3322b;color:#fff}
+#teacher .pc .mini i,.resultAccuracy{padding:1px 2px;background:url(img/ui/hd/gauge_track.png) center/100% 100% no-repeat;border:0}
+#teacher .pc .mini i b,.resultAccuracy i{border-radius:4px;box-shadow:inset 0 1px #fff6}
+#join .charPick button,#overlay .charPick button{
+ border:3px solid transparent;border-image:var(--frame-light) 130 fill / 12px stretch;background:#f8eed2;
+ box-shadow:0 2px 4px #0003
+}
+#join .charPick button.on,#overlay .charPick button.on{border-image-source:var(--plate-gold);border-image-slice:24;background:#fff2a9;box-shadow:0 0 0 2px #ffd459,0 2px 6px #0004}
+#join .charPick button img,#overlay .charPick button img{object-fit:contain;object-position:center;background:#ffffff64}
+.lbList span{border:0;border-image:var(--plate-light) 23 fill / 8px stretch;background:#fff5da}
+#scav .goal .fam{border:1px solid #9ec6ba36;box-shadow:0 1px 2px #0004;background:linear-gradient(#345a60,#13313c)}
+#scav .goal .fam.ok{border-image:var(--pill-green) 20 fill / 9px stretch;color:#18360c;background:#c9ff9b}
+#scav .goal .fam.ok img{box-shadow:0 0 0 1px #e6ffdc}
+#bunker .survivalJournal{border-image: url(img/ui/hd/paper.png) 25 fill / 10px stretch;background:#ffe9b4}
+#bunker .livingPerson{border-image:var(--plate-teal) 24 fill / 8px stretch;background:#153d49}
+#bunker .livingPerson.absent{filter:saturate(.4)}
+#bunker .missionFinished{box-shadow:0 2px 4px #352c1b55}
+#bunker .choice .k,.specInfo .choice .k{border-image:var(--plate-gold) 24 fill / 8px stretch;background:#ffe8a3;color:#352305}
+.specInfo .choice.ok .k{border-image-source:var(--pill-green);color:#18380d}
+.specInfo .choice.no .k{border-image-source:var(--plate-red);color:white}
+.specInfo{background:linear-gradient(140deg,#173a46,#0f2630)}
+.specInfo .stat{padding:4px 5px;border:1px solid #61939a;border-radius:5px;background:linear-gradient(#275260,#133540);margin-bottom:4px}
+.specInfo .stat .lab{font-size:12px;gap:3px}
+.specInfo .stat .bar{height:10px;padding:1.5px 2px}
+.specInfo .specStatLabel{display:flex;align-items:center;gap:4px}
+.specInfo .specStatLabel img,.specInfo .specProjectIcon{width:19px;height:19px;object-fit:contain;vertical-align:middle}
+.specInfo .proj .nm{gap:5px;font-size:12px}
+.specInfo .proj .nm span:first-child{display:flex;align-items:center;gap:3px}
+.specInfo .qbox{border-image-width:11px;padding:12px 10px}
+.specInfo .sgrid{grid-template-columns:minmax(117px,36%) minmax(0,1fr);gap:8px}
+.specInfo .sgrid h4{margin:7px 0}
+.specInfo .sgrid .proj{margin-bottom:3px}
+.specInfo .sgrid .specSteps{margin:3px 0 5px}
+.specInfo .sgrid p{margin:5px 0 9px}
+.specInfo .choice{padding:5px 7px;gap:5px;font-size:15px;line-height:1.3}
+.specInfo .choice .k{width:27px;height:27px}
+#teacher .tHead .tInfo .muted{color:#c8d9d7}
+#teacher .tGrid>p.muted{color:#c6d9dc}
+#teacher .resultTableWrap th{color:#fff1ca}
+#teacher .resultSummary>div{border-image-width:14px}
+@media (min-width:820px) and (max-width:1366px) and (orientation:landscape){
+ #teacher .tHead{gap:7px;padding:7px 9px}
+ #teacher .tStatus{font-size:14px}
+ #teacher .tBtns{gap:5px}
+ #teacher .tHead .btn{font-size:13px;padding:7px 10px}
+ #teacher .unitSel select{max-width:290px;font-size:13px;padding:5px}
+ #teacher .tWatch{gap:7px;padding:7px;grid-template-columns:minmax(260px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #teacher .tGrid{gap:6px;grid-template-columns:repeat(auto-fill,minmax(152px,1fr))}
+ #teacher .pc{padding:6px;font-size:11px}
+ #teacher .pc .top img{width:27px;height:27px}
+ #teacher .pc .top b{font-size:12px}
+ #teacher .pc .kick{font-size:10px;padding:2px 4px}
+ #teacher .spec{padding:8px}
+ #teacher .specHead b{font-size:14px}
+ #teacher .specInfo{padding:8px}
+ #teacher .resultSummary{gap:7px;margin-bottom:9px}
+ #teacher .resultSummary>div{padding:8px;gap:6px}
+ #teacher .resultSummary strong{font-size:21px}
+ #teacher .resultSummary img{width:35px;height:35px}
+ #teacher .tResult{padding:8px}
+ #teacher .tResult th,#teacher .tResult td{font-size:12px;padding:6px 7px}
+}
+
+/* V11.2 tablet refinements from the full-class screen review. */
+#teacher .tGrid{padding-bottom:24px;scroll-padding-bottom:24px}
+#teacher #tResult:not(.hidden){display:flex;flex-direction:column;min-height:0;overflow:hidden;padding-bottom:25px}
+#teacher #tResult .resultSummary{flex:none}
+#teacher #tResult .resultTableWrap{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:8px}
+#teacher .resultTableWrap th{z-index:1}
+#teacher .specEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;color:#f1eaca;pointer-events:none}
+#teacher .specEmpty img{width:clamp(52px,11vw,130px);height:auto;filter:drop-shadow(0 5px 8px #0006)}
+#teacher .specEmpty b{font-size:clamp(16px,1.4vw,23px);text-shadow:0 2px #0b242b}
+#teacher .specEmpty span{font-size:13px;color:#b6d9d3}
+@media (min-width:820px) and (max-width:1366px) and (orientation:landscape){
+ #bunker .stat .lab{gap:2px;font-size:11px}
+ #bunker .statLabel{flex:none;white-space:nowrap;gap:2px}
+ #bunker .statLabel img{width:15px;height:15px}
+ #bunker .stat .lab>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+ #bunker .stat .d{margin-left:2px;font-size:9px}
+}
+
+/* The result wrapper, not the table itself, owns the scroll and sticky header. */
+#teacher #tResult .resultTableWrap table{overflow:visible;border-radius:0;border-collapse:separate;border-spacing:0}
+#teacher #tResult .resultTableWrap th{position:sticky;top:0}
+#teacher .pc.off{opacity:.80}
+#teacher .pc.off.sel{opacity:1}

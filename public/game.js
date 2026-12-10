@@ -11,7 +11,8 @@
   /* ---------- 공통 화면 도구 ---------- */
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
   function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), ms || 2200); }
-  function overlay(html) { $('#overlay').classList.remove('dead'); if (html == null) { $('#overlay').classList.add('hidden'); return; } $('#ovBody').innerHTML = html; $('#overlay').classList.remove('hidden'); }
+  function clearAchievement() { document.querySelector('.achievementFx')?.remove(); }
+  function overlay(html) { if (html != null) clearAchievement(); $('#overlay').classList.remove('dead'); if (html == null) { $('#overlay').classList.add('hidden'); return; } $('#ovBody').innerHTML = html; $('#overlay').classList.remove('hidden'); }
   function itemIcon(id, cls) { const it = E.ITEM[id]; return it.icon === 'img' ? '<img class="' + (cls || '') + '" src="img/items/' + id + '.png" alt="' + esc(it.ko) + '">' : '<span class="e">' + it.icon + '</span>'; }
   const charImg = id => 'img/chars/' + id + '.png', fullImg = id => 'img/chars/' + id + '_full.png';
   window.E60UI = { show, toast, esc, itemIcon, charImg };
@@ -46,8 +47,8 @@
   /* ---------- 게임 방법 ---------- */
   const HOW = [
     '<h2>① 60초 대피 🚨</h2><ul><li>유독가스가 오기 전 <b>60초</b> 안에 집 안 물건과 가족을 <b>벙커 입구</b>로 옮겨요.</li><li>가방은 <b>4칸</b>! 큰 물건은 2칸을 차지해요. 물건에 닿으면 저절로 주워요.</li><li>가족(Help!)은 가방이 비어 있을 때만 데려갈 수 있어요.</li><li>벙커 입구(노란 줄무늬)에 가면 물건이 들어가요. <b>시간이 끝날 때 입구 위에 서 있어야</b> 살아남아요!</li></ul><div class="ex">' + ['water', 'food', 'airfilter', 'waterfilter', 'solar', 'tools', 'seeds', 'meter'].map(id => '<span>' + itemIcon(id) + E.ITEM[id].en + '</span>').join('') + '</div>',
-    '<h2>② 벙커 생활 📅</h2><ul><li>매일 <b>영어 미션 3문제</b>를 풀어 🌱 복원 에너지를 모아요. 한 번에 맞히면 2개, 다시 풀어 맞히면 1개!</li><li>틀리면 힌트를 보고 한 번 더 도전할 수 있어요.</li><li>그날의 <b>환경 사건</b>에서 알맞은 영어 행동을 골라요.</li><li>🌱 에너지로 <b>복원 작업 · 탐사 · 치료</b>를 해요. 탐사에서 놓친 물건을 찾을 수 있어요.</li></ul>',
-    '<h2>③ 지구를 되살려라 🌍</h2><ul><li>공기·물·전력·식량·가족 건강을 지켜요. 밤마다 조금씩 줄어들어요.</li><li><b>가족 건강이 0</b>이 되거나 <b>대피에 실패</b>하면 처음(60초 대피)부터 다시 시작해요.</li><li>4대 복원 프로젝트를 모두 끝내면 <b>진엔딩: 다시 푸른 지구</b>!</li><li>선생님이 ⏸ 멈추면 모두 잠시 멈춰요.</li></ul>'
+    '<h2>② 벙커 생활 📅</h2><ul><li>매일 <b>영어 미션 3문제</b>를 풀어 🌱 복원 에너지를 모아요. 한 번에 맞히면 2개, 다시 풀어 맞히면 1개!</li><li>틀리면 힌트를 보고 한 번 더 도전할 수 있어요.</li><li>그날의 <b>환경 사건</b>에서 알맞은 영어 행동을 골라요. (마지막 날은 영어 미션을 마치면 최종 결과가 나와요.)</li><li>🌱 에너지로 <b>복원 작업 · 탐사 · 치료</b>를 해요. 탐사에서 놓친 물건을 찾을 수 있어요.</li></ul>',
+    '<h2>③ 지구를 되살려라 🌍</h2><ul><li>공기·물·전력·식량·가족 건강을 지켜요. 밤마다 조금씩 줄어들어요.</li><li><b>가족 건강이 0</b>이 되거나 <b>대피에 실패</b>하면 처음(60초 대피)부터 다시 시작해요.</li><li>4대 복원 프로젝트를 모두 끝내고 가족 건강이 30% 이상이면 <b>진엔딩: 다시 푸른 지구</b>! 진엔딩 조건이 아니면 2개 이상 완성 시 일반 엔딩, 0~1개 완성 시 불완전 엔딩이에요.</li><li>선생님이 ⏸ 멈추면 모두 잠시 멈춰요.</li></ul>'
   ];
   let howI = 0;
   function openHow() { howI = 0; renderHow(); $('#how').classList.remove('hidden'); }
@@ -60,13 +61,13 @@
 
   /* ---------- 입장 ---------- */
   const sock = io({ transports: ['websocket', 'polling'] });
-  const S = { room: null, name: '', char: localStorage.getItem('e60char') || 'minu', resumeKey: '', run: null, paused: false, joined: false };
+  const S = { room: null, name: '', char: localStorage.getItem('e60char') || 'minu', resumeKey: '', run: null, paused: false, joined: false, linkReady: false };
   window.E60S = S; window.E60SOCK = sock; // 점검용
   function renderCharPick() {
     $('#charPick').innerHTML = E.CHARS.map(c => '<button data-c="' + c.id + '" class="' + (c.id === S.char ? 'on' : '') + '"><img src="' + fullImg(c.id) + '" alt="">' + c.name + '<small>' + c.role + '</small></button>').join('');
     $('#charPick').querySelectorAll('button').forEach(b => b.onclick = () => { S.char = b.dataset.c; localStorage.setItem('e60char', S.char); renderCharPick(); if (S.joined) { sock.emit('char', S.char); renderLobbyMe(); } });
   }
-  $('#btnEnter').onclick = () => { renderCharPick(); $('#inCode').value = localStorage.getItem('e60code') || ''; $('#inName').value = localStorage.getItem('e60name') || ''; $('#joinErr').textContent = ''; show('join'); setTimeout(() => $('#inCode').focus(), 50); };
+  $('#btnEnter').onclick = () => { renderCharPick(); $('#inCode').value = localStorage.getItem('e60code') || ''; $('#inName').value = localStorage.getItem('e60name') || ''; $('#joinErr').textContent = ''; show('join'); $('#inCode').focus(); };
   $('#btnTeacher').onclick = () => { show('teacher'); window.E60T && window.E60T.open(); };
   $('#btnContinue').onclick = () => {
     const c = localStorage.getItem('e60code'), n = localStorage.getItem('e60name');
@@ -75,27 +76,45 @@
   };
   $('#btnJoin').onclick = () => doJoin($('#inCode').value.trim(), $('#inName').value.trim(), false);
   $('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnJoin').click(); });
+  let joinSerial=0;
   function doJoin(code, name, cont) {
     if (!/^\d{4}$/.test(code)) { $('#joinErr').textContent = '방 코드 4자리를 넣어 주세요.'; if (cont) toast('방 코드가 없어요.'); return; }
     if (!name) { $('#joinErr').textContent = '이름을 적어 주세요.'; return; }
     const resume = localStorage.getItem('e60resume:' + code + ':' + name) || '';
-    sock.emit('join', { code, name, char: S.char, resume }, r => {
-      if (!r || !r.ok) { const m = (r && r.err) || '들어갈 수 없어요.'; $('#joinErr').textContent = m; toast(m); if (cont) { renderCharPick(); show('join'); } return; }
-      S.joined = true; S.room = r.room; S.name = r.name; S.char = r.char; S.resumeKey = r.resumeKey;
-      localStorage.setItem('e60code', code); localStorage.setItem('e60name', r.name); localStorage.setItem('e60resume:' + code + ':' + r.name, r.resumeKey);
-      setPaused(r.room.paused);
-      if (r.room.status === 'play') {
-        if (S.run && S.run.phase) { if (!((S.run.phase === 'scav' && SC) || S.run.phase === 'dead')) resumeRun(S.run); return; } // 연결이 잠깐 끊겼다 다시 붙음
-        if (r.save && r.save.phase) resumeRun(r.save); else newRun(true);
-      } else enterLobby();
-    });
+    const serial=++joinSerial,start=Date.now(),reconnecting=cont&&S.joined;
+    S.linkReady=false;
+    function showJoinError(m){$('#joinErr').textContent=m;toast(m);if(cont&&!S.joined){renderCharPick();show('join');}}
+    function retry(){
+      if(serial!==joinSerial)return;
+      if(!reconnecting&&Date.now()-start>30000){showJoinError('연결 시간이 오래 걸려요. 다시 입장을 눌러 주세요.');return;}
+      $('#joinErr').textContent='연결을 기다리고 있어요…';setTimeout(send,700);
+    }
+    function send(){
+      if(serial!==joinSerial)return;
+      if(!sock.connected){retry();return;}
+      sock.timeout(6000).emit('join',{code,name,char:S.char,resume},(error,r)=>{
+        if(serial!==joinSerial)return;
+        if(error){retry();return;}
+        if(!r||!r.ok){showJoinError((r&&r.err)||'들어갈 수 없어요.');return;}
+        $('#joinErr').textContent='';
+        S.joined=true;S.linkReady=true;S.room=r.room;S.name=r.name;S.char=r.char;S.resumeKey=r.resumeKey;
+        localStorage.setItem('e60code',code);localStorage.setItem('e60name',r.name);localStorage.setItem('e60resume:'+code+':'+r.name,r.resumeKey);
+        setPaused(r.room.paused);
+        if(r.room.status==='play'){
+          if(S.run&&S.run.phase){if(!((S.run.phase==='scav'&&SC)||S.run.phase==='dead'))resumeRun(S.run);return;}
+          if(r.save&&r.save.phase)resumeRun(r.save);else newRun(true);
+        }else enterLobby();
+      });
+    }
+    $('#joinErr').textContent='서버에 연결하는 중…';send();
   }
   sock.on('connect', () => { if (S.joined) doJoin(localStorage.getItem('e60code'), S.name, true); });
+  sock.on('disconnect',()=>{S.linkReady=false;});
   sock.on('room', r => { S.room = r; setPaused(r.paused); if (S.run && S.run.phase === 'bunker') renderBunker(); });
   sock.on('lobby', list => { if ($('#lobby').classList.contains('on')) renderLobbyList(list); });
   sock.on('start', () => { if (!S.run) newRun(true); });
-  sock.on('ended', () => { stopLoop(); S.run = null; S.joined = false; setPaused(false); overlay('<h2>🏁 수업이 끝났어요</h2><p>오늘 지구를 지켜 줘서 고마워요!</p><button class="btn yellow" onclick="location.reload()">처음 화면으로</button>'); });
-  sock.on('kicked', () => { stopLoop(); S.run = null; S.joined = false; overlay('<h2>방에서 나왔어요</h2><p>선생님께 여쭤보세요.</p><button class="btn" onclick="location.reload()">처음 화면으로</button>'); });
+  sock.on('ended', () => { joinSerial++; stopLoop(); S.run = null; S.joined = false; S.linkReady=false; setPaused(false); overlay('<h2>🏁 수업이 끝났어요</h2><p>오늘 지구를 지켜 줘서 고마워요!</p><button class="btn yellow" onclick="location.reload()">처음 화면으로</button>'); });
+  sock.on('kicked', () => { joinSerial++; stopLoop(); S.run = null; S.joined = false; S.linkReady=false; overlay('<h2>방에서 나왔어요</h2><p>선생님께 여쭤보세요.</p><button class="btn" onclick="location.reload()">처음 화면으로</button>'); });
 
   function setPaused(p) {
     S.paused = !!p; $('#pause').classList.toggle('hidden', !S.paused);
@@ -122,7 +141,19 @@
   function save() { if (S.run) sock.emit('save', S.run); }
 
   /* ================= 한 판 시작 ================= */
+  function confirmRestart() {
+    if (!S.joined || !S.run || S.room?.status !== 'play') return;
+    if (S.paused) return toast('선생님이 멈춰 두었어요.');
+    if (!sock.connected || !S.linkReady) return toast('연결을 확인한 후 다시 시작해 주세요.');
+    if (!window.confirm('지금까지의 이번 판 진행을 지우고 60초 대피부터 다시 시작할까요?')) return;
+    if (S.paused || !S.linkReady) return;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    newRun(true);
+  }
+  $('#restartScav').onclick = confirmRestart;
+  $('#restartBunker').onclick = confirmRestart;
   function newRun(countdown) {
+    qBusy=false; qSerial++;
     overlay(null);
     S.run = { phase: 'scav', seed: (Math.random() * 1e9) | 0, deaths: (S.run && S.run.deaths) || 0 };
     sock.emit('run', { type: 'start' });
@@ -160,7 +191,9 @@
     const house = E.genHouse(S.run.seed, S.char);
     SC = { house, px: house.start.x, py: house.start.y, carry: [], taken: new Set(), saved: [], famSaved: [], t: E.SCAV_TIME, started: !countdown, cd: countdown ? 3.99 : 0, last: performance.now(), msgT: 0, lastTick: 99, over: false };
     tapTarget = null;
+    Object.keys(keys).forEach(k => keys[k] = false); joy.x = joy.y = 0; joy.id = null; $("#joy .knob").style.transform = "";
     renderGoal(); renderBag(); show('scav');
+    $('#scav').classList.remove('urgent'); $('#scTimer').classList.remove('warn'); $('#scTimer').textContent = '01:00'; $('#scMsg').classList.remove('on');
     $('#btnEvac').classList.add('hidden');
     if (countdown) { $('#scCount').classList.remove('hidden'); } else $('#scCount').classList.add('hidden');
     raf = requestAnimationFrame(loop);
@@ -171,6 +204,7 @@
   function bagUsed() { return SC.carry.reduce((a, c) => a + (c.fam ? E.BAG : E.ITEM[c.item].slots), 0); }
   function renderBag() {
     const used = bagUsed(); $('#bagTxt').textContent = used + '/4칸';
+    $('#bagSlots').classList.toggle('full', used >= E.BAG);
     let h = '';
     if (SC.carry.some(c => c.fam)) { const f = SC.house.family.find(f => f.id === SC.carry[0].fam); h = '<div class="fam" style="grid-column:span 4">👪 ' + E.CHARS.find(c => c.id === f.char).name + ' 함께 가는 중</div>'; }
     else { SC.carry.forEach(c => { const it = E.ITEM[c.item]; h += '<div style="grid-column:span ' + it.slots + '">' + itemIcon(it.id) + '</div>'; }); for (let i = used; i < E.BAG; i++) h += '<div></div>'; }
@@ -197,7 +231,7 @@
   function step(dt) {
     SC.t -= dt;
     const sec = Math.ceil(SC.t); const tEl = $('#scTimer');
-    tEl.textContent = '00:' + String(Math.max(0, sec)).padStart(2, '0'); tEl.classList.toggle('warn', SC.t < 10);
+    tEl.textContent = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, '0') + ':' + String(Math.max(0, sec) % 60).padStart(2, '0'); tEl.classList.toggle('warn', SC.t < 10); $('#scav').classList.toggle('urgent', SC.t < 10);
     if (SC.t < 10 && sec !== SC.lastTick) { SC.lastTick = sec; SFX.tick(); }
     // 이동
     let vx = 0, vy = 0;
@@ -237,8 +271,9 @@
   $('#btnEvac').onclick = () => { if (SC && !SC.over && SC.started && !S.paused && E.onHatch(SC.house, SC.px, SC.py)) endScav(true); };
   function endScav(ok) {
     SC.over = true; $('#btnEvac').classList.add('hidden');
-    const items = SC.saved.slice(), fam = SC.famSaved.slice(), house = SC.house;
+    const items = SC.saved.slice(), fam = SC.famSaved.slice(), house = SC.house, active = SC;
     setTimeout(() => {
+      if (SC !== active) return;
       stopLoop();
       if (!ok) { die('scav', '유독가스가 오기 전에 벙커로 대피하지 못했어요.'); return; }
       const people = 1 + fam.length;
@@ -278,32 +313,65 @@
     return E.STATS.map(([k, ko, ic, col]) => {
       const v = Math.round(S.run.stats[k]), low = k === 'pol' ? v >= 85 : v <= 20, d = delta && delta[k] ? Math.round(delta[k]) : 0;
       const good = k === 'pol' ? d < 0 : d > 0;
-      return '<div class="stat ' + (low ? 'low' : '') + '"><div class="lab"><span>' + ic + ' ' + ko + '</span><span>' + v + '%' + (d ? '<span class="d ' + (good ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '</span>' : '') + '</span></div><div class="bar"><i style="width:' + clamp(v, 0, 100) + '%;background:' + col + '"></i></div></div>';
+      return '<div class="stat ' + (low ? 'low' : '') + '"><div class="lab"><span class="statLabel"><img src="img/ui/hd/' + ({air:'air',water:'water',power:'battery',food:'food',health:'firstaid',pol:'hazard'}[k]) + '.png" alt=""> ' + ko + '</span><span>' + v + '%' + (d ? '<span class="d ' + (good ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '</span>' : '') + '</span></div><div class="bar"><i style="width:' + clamp(v, 0, 100) + '%;background:' + col + '"></i></div></div>';
     }).join('');
   }
-  function renderBunker() {
-    const R = S.run; if (!R || R.phase !== 'bunker') return;
+  function renderBunker(finalView = false) {
+    const R = S.run; if (!R || (R.phase !== 'bunker' && !(finalView && R.phase === 'ending'))) return;
+    const endingView = R.phase === 'ending';
     const e = ev();
     $('#bkDay').textContent = R.day; $('#bkDays').textContent = '/' + S.room.days;
-    $('#bkTitle').textContent = 'DAY ' + R.day + ' · ' + e.t;
+    $('#bkTitle').textContent = 'DAY ' + R.day + ' · ' + (endingView ? '최종 결과' : e.t);
+    const main = $('.bkMain'); const finalDay = R.day >= S.room.days;
+    if (main.dataset.step !== R.step) {
+      main.dataset.step = R.step;
+      const journey = $('#bkJourney');
+      journey.classList.remove('phaseArrival'); void journey.offsetWidth; journey.classList.add('phaseArrival');
+    }
     $('#bkEnergy').textContent = R.energy;
+    const phases = ['brief','quiz','event','action']; const phase = endingView ? 2 : phases.indexOf(R.step);
+    const journeyLabels = finalDay ? ['생존 일기','마지막 영어 미션','최종 결과'] : ['생존 일기','영어 미션','환경 사건','복원 작업'];
+    $('#bkJourney').classList.toggle('finalDay', finalDay);
+    $('#bkJourney').innerHTML = journeyLabels.map((label,i) => '<span class="'+(i===phase?'current':i<phase?'complete':'')+'">'+(i<phase?'✓ ':String(i+1)+'. ')+label+'</span>').join('');
     $('#bkPeople').innerHTML = '<img src="' + charImg(S.char) + '" title="나">' + R.famChars.map(c => '<img src="' + charImg(c) + '">').join('') + R.missing.map(c => '<img class="miss" src="' + charImg(c) + '" title="아직 못 찾은 가족">').join('');
     $('#bkStats').innerHTML = statBars(R.delta);
-    $('#bkProj').innerHTML = E.PROJECTS.map(p => '<div class="proj"><div class="nm"><span>' + p.icon + ' ' + p.ko + '</span><span>' + R.proj[p.id] + '/3</span></div><div class="st">' + [0, 1, 2].map(i => '<i class="' + (i < R.proj[p.id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
+    $('#bkProj').innerHTML = E.PROJECTS.map(p => '<div class="proj '+(R.proj[p.id]>=3?'mastered':'')+'"><div class="nm"><span>' + (R.proj[p.id]>=3?medal(p):p.icon) + ' ' + p.ko + '</span><span>' + R.proj[p.id] + '/3</span></div><div class="st">' + [0, 1, 2].map(i => '<i class="' + (i < R.proj[p.id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
     $('#bkItems').innerHTML = E.ITEMS.filter(i => i.id !== 'water' && i.id !== 'food' && i.id !== 'battery').map(i => '<span class="inv ' + (has(i.id) ? '' : 'miss') + '" title="' + esc(i.use) + '">' + itemIcon(i.id) + esc(i.ko) + '</span>').join('') + (count('firstaid') > 1 ? '<span class="inv">구급상자 ×' + count('firstaid') + '</span>' : '');
     const stage = R.stats.pol > 75 ? 'stage1' : R.stats.pol > 50 ? 'stage2' : R.stats.pol > 25 ? 'stage3' : 'stage4';
-    $('#bkScene').style.backgroundImage = 'url(img/scene/' + (R.step === 'event' ? '../events/day_' + String(E.EVENTS.indexOf(e) + 1).padStart(2, '0') : R.step === 'action' ? stage : 'bunker') + '.jpg)';
+    $('#bkScene').style.backgroundImage = 'url(img/scene/' + (endingView ? stage : R.step === 'event' ? '../events/day_' + String(E.EVENTS.indexOf(e) + 1).padStart(2, '0') : R.step === 'action' ? stage : 'bunker') + '.jpg)';
+    if (endingView) { card('<span class="tag">최종 결과</span><h3>캠페인을 완료했어요!</h3>'); return; }
     renderCard();
   }
+  // Presentation only: derive awards from existing project progress.
+  function medal(p, cls) {
+    const files = {air:'air',water:'water',waste:'recycle',green:'leaf'};
+    return '<img class="'+(cls || 'projectMedal')+'" src="img/ui/medal_'+files[p.id]+'.png" alt="">';
+  }
+  function achievement(text, icon) {
+    clearAchievement();
+    const el = document.createElement('div'); el.className = 'achievementFx'; el.setAttribute('role','status');
+    const img = document.createElement('img'); img.src = 'img/ui/'+icon+'.png'; img.alt = ''; el.append(img);
+    const label = document.createElement('strong'); label.textContent = text; el.append(label);
+    document.body.append(el); setTimeout(()=>el.remove(), 1800);
+  }
   function card(html) { $('#bkCard').innerHTML = html; }
+  // Reuse approved portraits and bunker artwork; never alter character identity or game state.
+  function livingScene(R) {
+    const ids = [S.char, ...R.famChars, ...R.missing];
+    return '<section class="livingScene" aria-label="벙커 가족 현황"><img class="livingBackdrop" src="img/scene/bunker.jpg" alt="벙커 내부"><div class="livingCaption"><strong>생존 연구 벙커</strong><span>함께 대피한 가족 ' + R.people + '명</span></div><div class="livingPeople">' + ids.map(id => {
+      const c = E.CHARS.find(x => x.id === id); if (!c) return '';
+      const missing = R.missing.includes(id);
+      return '<div class="livingPerson ' + (missing ? 'absent' : '') + '"><img src="' + charImg(id) + '" alt=""><b>' + esc(c.name) + '</b><small>' + (missing ? '구조 필요' : id === S.char ? '나 · 벙커' : '벙커') + '</small></div>';
+    }).join('') + '</div></section>';
+  }
   function renderCard() {
     const R = S.run, e = ev();
     if (R.step === 'brief') {
       const famBonus = R.people >= 4 ? 2 : R.people >= 3 ? 1 : 0;
-      card('<span class="tag">DAY ' + R.day + '</span><h3>' + esc(e.t) + '</h3>' +
-        (R.log.length ? '<p class="muted">' + esc(R.log[R.log.length - 1]) + '</p>' : '<p>벙커 생활 첫날이에요. 영어 미션으로 🌱 복원 에너지를 모아요!</p>') +
+      card('<span class="tag">DAY ' + R.day + '</span><h3>' + esc(e.t) + '</h3>' + livingScene(R) +
+        '<section class="survivalJournal"><h4><img src="img/items/notebook.png" alt=""> 생존 일기</h4>' + (R.log.length ? '<p>' + esc(R.log[R.log.length - 1]) + '</p>' : '<p>벙커 생활 첫날이에요. 영어 미션으로 🌱 복원 에너지를 모아요!</p>') + (R.log.length>1?'<details><summary>이전 생존 기록</summary><ul>'+R.log.slice(0,-1).reverse().map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></details>':'') + '</section>' +
         (famBonus ? '<p>👪 가족이 함께 도와줘서 오늘 🌱 +' + famBonus + '</p>' : '') +
-        '<div class="row"><span class="muted">오늘 할 일: 영어 미션 3문제 → 환경 사건 → 복원 작업</span><button class="btn yellow big" id="goQuiz">영어 미션 시작 ▶</button></div>');
+        '<div class="row"><span class="muted">' + (R.day >= S.room.days ? '마지막 영어 미션 ' + E.RULE.qPerDay + '문제 → 최종 결과' : '오늘 할 일: 영어 미션 ' + E.RULE.qPerDay + '문제 → 환경 사건 → 복원 작업') + '</span><button class="btn yellow big" id="goQuiz">' + (R.day >= S.room.days ? '마지막 영어 미션 시작 ▶' : '영어 미션 시작 ▶') + '</button></div>');
       $('#goQuiz').onclick = () => { if (S.paused) return; if (famBonus && !R.bonusGiven) { R.energy += famBonus; R.bonusGiven = true; } R.step = 'quiz'; R.qi = 0; R.nbUsed = false; R.q = null; save(); renderBunker(); };
     } else if (R.step === 'quiz') {
       if (!R.q) { card('<p>문제를 불러오는 중…</p>'); loadQ(); return; }
@@ -316,10 +384,33 @@
   }
 
   /* ---- 영어 미션 ---- */
-  let qBusy = false;
+  let qBusy = false, qSerial=0;
+  const questionRequestId = R => String(R.seed)+':'+R.day+':'+R.qi;
+  // If Wi-Fi drops in the middle of a request, wait for the normal room
+  // reconnect and send the same request ID. The server replays its reply.
+  function requestQuestion(event,payload,R,done){
+    const serial=++qSerial;let announced=false;
+    const current=()=>serial===qSerial && S.run===R && R.phase==='bunker' && R.step==='quiz';
+    const retry=()=>{
+      if(!current()){if(serial===qSerial)qBusy=false;return;}
+      if(!announced){announced=true;toast('연결이 느려요. 질문을 이어서 받는 중이에요.',2800);}
+      setTimeout(send,600);
+    };
+    const send=()=>{
+      if(!current()){if(serial===qSerial)qBusy=false;return;}
+      if(!sock.connected||!S.linkReady){retry();return;}
+      sock.timeout(6000).emit(event,payload,(error,r)=>{
+        if(!current()){if(serial===qSerial)qBusy=false;return;}
+        if(error||r?.retry){retry();return;}
+        done(r);
+      });
+    };
+    send();
+  }
   function loadQ() {
     const R = S.run; if (qBusy) return; qBusy = true;
-    sock.emit('q:new', {}, r => {
+    const requestId=questionRequestId(R);
+    requestQuestion('q:new',{requestId},R,r => {
       qBusy = false;
       if (!r || !r.ok) { card('<p>' + esc((r && r.err) || '문제를 불러오지 못했어요.') + '</p><button class="btn" id="retryQ">다시 불러오기</button>'); $('#retryQ').onclick = loadQ; return; }
       R.q = Object.assign(r.q, { picked: [], done: false, fb: null }); save(); drawQ(); snapBunker({ q: qView() });
@@ -328,7 +419,7 @@
   function qView() { const q = S.run.q; return q ? { prompt: q.prompt, choices: q.choices, picked: q.picked, done: q.done, ans: q.ans, i: S.run.qi } : null; }
   function drawQ() {
     const R = S.run, q = R.q, n = E.RULE.qPerDay;
-    const prog = '<div class="qprog">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < R.qi ? 'on' : i === R.qi ? 'cur' : '') + '"></i>').join('') + '</div>';
+    const prog = '<div class="missionProgressLabel"><img src="img/ui/mission_star.png" alt=""><b>오늘의 영어 미션</b><span>'+ (R.qi+1) +' / '+n+'</span></div><div class="qprog">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < R.qi ? 'on' : i === R.qi ? 'cur' : '') + '"></i>').join('') + '</div>';
     const unit = q.unit ? '<span class="tag blue">' + q.unit + '단원 · ' + esc(q.title) + '</span> ' : '';
     card(prog + '<span class="tag">🌱 영어 미션 ' + (R.qi + 1) + '/' + n + '</span> ' + unit +
       '<div class="q">' + esc(q.prompt) + (q.say ? '<button class="say" id="sayQ" title="듣기">🔊</button>' : '') + '</div><div class="qsub">' + esc(q.sub) + '</div>' +
@@ -337,23 +428,25 @@
         return '<button class="choice ' + cls + '" data-i="' + i + '" ' + (q.done || q.picked.includes(i) ? 'disabled' : '') + '><span class="k">' + 'ABC'[i] + '</span>' + esc(c) + '</button>';
       }).join('') + '</div>' +
       (q.fb ? '<div class="fb ' + q.fb.cls + '">' + q.fb.html + '</div>' : '') +
-      (q.done ? '<div class="row"><span></span><button class="btn yellow big" id="nextQ">' + (R.qi + 1 >= n ? '환경 사건 보기 ▶' : '다음 문제 ▶') + '</button></div>' : ''));
+      (q.done ? '<div class="row"><span></span><button class="btn yellow big" id="nextQ">' + (R.qi + 1 >= n ? (R.day >= S.room.days ? '최종 결과 보기 ▶' : '환경 사건 보기 ▶') : '다음 문제 ▶') + '</button></div>' : ''));
     if (q.say) $('#sayQ').onclick = () => say(q.say);
     $('#bkCard').querySelectorAll('.choice').forEach(b => b.onclick = () => answer(+b.dataset.i));
-    if (q.done) $('#nextQ').onclick = () => { if (S.paused) return; R.qi++; R.q = null; if (R.qi >= n) { R.step = 'event'; R.evDone = null; save(); renderBunker(); snapBunker(); } else { save(); card('<p class="muted">다음 문제를 불러오는 중…</p>'); loadQ(); } };
+    if (q.done) $('#nextQ').onclick = () => { if (S.paused) return; clearAchievement(); R.qi++; R.q = null; if (R.qi >= n) { R.step = 'event'; R.evDone = null; save(); renderBunker(); snapBunker(); } else { save(); card('<p class="muted">다음 문제를 불러오는 중…</p>'); loadQ(); } };
   }
   function answer(i) {
     const R = S.run, q = R.q; if (!q || q.done || qBusy || S.paused) return;
     qBusy = true;
-    sock.emit('q:answer', { choice: i }, r => {
+    requestQuestion('q:answer',{choice:i,requestId:questionRequestId(R),attempt:q.picked.length},R,r => {
       qBusy = false;
-      if (!r || !r.ok) { if (r && r.paused) toast('선생님이 멈춰 두었어요.'); return; }
+      if (!r || !r.ok) { if (r && r.paused) toast('선생님이 멈춰 두었어요.'); else toast(r?.err||'답안 응답이 지연됐어요. 다시 시도해 주세요.'); return; }
+      // A repeated request after reconnect may replay the earlier clicked choice.
+      if(Number.isInteger(r.choice))i=r.choice;
       q.picked.push(i);
       if (r.correct) {
         const first = q.picked.length === 1 || q.nbSave;
         const gain = first ? 2 : 1; R.energy += gain; q.done = true; q.ans = i;
         q.fb = { cls: 'ok', html: '✅ 정답! 🌱 복원 에너지 +' + gain + (q.nbSave ? ' <small>(📓 연구 노트 덕분에 한 번 봐줬어요)</small>' : '') };
-        SFX.ok(); bumpEnergy();
+        SFX.ok(); bumpEnergy(); achievement('복원 에너지 +' + gain, 'mission_success');
         if (r.sayAfter) setTimeout(() => say(r.sayAfter), 250);
       } else if (r.ans >= 0) {
         q.done = true; q.ans = r.ans;
@@ -389,7 +482,8 @@
     const R = S.run, e = ev();
     if (!e.c.length) { finishCampaign(); return; }
     const done = R.evDone;
-    card('<span class="tag orange">📰 오늘의 사건 · DAY ' + R.day + '</span><h3>' + esc(e.t) + '</h3>' +
+    card('<div class="missionFinished"><img src="img/ui/mission_star.png" alt=""><span>오늘의 영어 미션 완료</span><b>' + E.RULE.qPerDay + '/' + E.RULE.qPerDay + '</b></div><span class="tag orange">📰 오늘의 사건 · DAY ' + R.day + '</span><h3>' + esc(e.t) + '</h3>' +
+      '<img class="eventIllustration" src="img/events/day_' + String(E.EVENTS.indexOf(e) + 1).padStart(2, '0') + '.jpg" alt="오늘의 사건 삽화">' +
       '<div class="q" style="font-size:21px">' + esc(e.en) + ' <button class="say" id="sayE">🔊</button></div><div class="qsub">' + esc(e.ko) + '</div>' +
       '<div class="choices">' + e.c.map((c, i) => {
         const lack = (c.need && !has(c.need)) || (c.minPower && R.stats.power < c.minPower);
@@ -415,7 +509,7 @@
   function drawActions(msg) {
     const R = S.run, cost = E.RULE.stepCost(S.room.days);
     const projBtns = E.PROJECTS.map(p => {
-      const k = R.proj[p.id]; if (k >= 3) return '<button class="act" disabled><b>' + p.icon + ' ' + p.ko + '</b><small>✅ 완료!</small></button>';
+      const k = R.proj[p.id]; if (k >= 3) return '<button class="act mastered" disabled><b>' + medal(p) + ' ' + p.ko + '</b><small>✅ 완료!</small></button>';
       const st = p.steps[k], lack = st.need && !has(st.need), lackP = st.power && R.stats.power < st.power, lackW = st.water && R.stats.water < st.water;
       const needTxt = lack ? '🔒 필요: ' + E.ITEM[st.need].ko + ' (탐사로 찾을 수 있어요)' : lackP ? '🔒 전력 ' + st.power + '% 필요' : lackW ? '🔒 물 ' + st.water + '% 필요' : (st.need ? E.ITEM[st.need].ko + ' 사용' : st.power ? '전력 -' + st.power : st.water ? '물 -' + st.water : '');
       return '<button class="act ' + (lack || lackP || lackW ? 'need' : '') + '" data-p="' + p.id + '" ' + (lack || lackP || lackW || R.energy < cost ? 'disabled' : '') + '><span class="cost">🌱' + cost + '</span><b>' + p.icon + ' ' + p.ko + ' ' + (k + 1) + '단계</b>' + esc(st.ko) + ' · <i>' + esc(st.en) + '</i><br><small>' + esc(needTxt) + '</small></button>';
@@ -423,8 +517,8 @@
     const gear = (has('suit') ? '🦺' : '') + (has('flashlight') ? '🔦' : '') + (has('map') ? '🗺️' : '');
     card('<span class="tag">🛠 복원 작업 · DAY ' + R.day + '</span><h3>🌱 에너지 ' + R.energy + '개로 무엇을 할까요?</h3>' + (msg ? '<div class="fb ok">' + msg + '</div>' : '') +
       '<div class="acts">' + projBtns +
-      '<button class="act" id="aExplore" ' + (R.energy < E.RULE.exploreCost ? 'disabled' : '') + '><span class="cost">🌱' + E.RULE.exploreCost + '</span><b>🔭 지상 탐사</b>놓친 물건·물·식량 찾기<br><small>' + (gear ? '장비 ' + gear + ' 덕분에 더 안전해요' : '⚠ 장비가 없으면 다칠 수 있어요') + '</small></button>' +
-      '<button class="act" id="aHeal" ' + (R.energy < E.RULE.healCost ? 'disabled' : '') + '><span class="cost">🌱' + E.RULE.healCost + '</span><b>🩹 휴식·치료</b>가족 건강 +12' + (count('firstaid') ? ' (구급상자 +30)' : '') + '<br><small>구급상자 ' + count('firstaid') + '개</small></button>' +
+      '<button class="act" id="aExplore" ' + (R.energy < E.RULE.exploreCost ? 'disabled' : '') + '><span class="cost">🌱' + E.RULE.exploreCost + '</span><b><img class="actionIcon" src="img/items/map.png" alt=""> 지상 탐사</b>놓친 물건·물·식량 찾기<br><small>' + (gear ? '장비 ' + gear + ' 덕분에 더 안전해요' : '⚠ 장비가 없으면 다칠 수 있어요') + '</small></button>' +
+      '<button class="act" id="aHeal" ' + (R.energy < E.RULE.healCost ? 'disabled' : '') + '><span class="cost">🌱' + E.RULE.healCost + '</span><b><img class="actionIcon" src="img/items/firstaid.png" alt=""> 휴식·치료</b>가족 건강 +12' + (count('firstaid') ? ' (구급상자 +30)' : '') + '<br><small>구급상자 ' + count('firstaid') + '개</small></button>' +
       '</div><div class="row"><span class="muted small">남은 🌱 에너지는 내일로 넘어가요.</span><button class="btn blue big" id="aEnd">🌙 하루 마치기</button></div>');
     $('#bkCard').querySelectorAll('[data-p]').forEach(b => b.onclick = () => doProject(b.dataset.p));
     $('#aExplore').onclick = doExplore; $('#aHeal').onclick = doHeal; $('#aEnd').onclick = endDay;
@@ -438,6 +532,10 @@
     const d = applyEff(eff); R.delta = d; SFX.ok();
     const msg = p.icon + ' <b>' + esc(p.ko) + ' ' + (k + 1) + '단계 완료!</b> ' + esc(st.ko) + (R.proj[pid] >= 3 ? ' 🎉 프로젝트 완성! 매일 도움이 돼요.' : '') + chgHtml(d);
     save(); renderBunker(); drawActions(msg); snapBunker();
+    if (R.proj[pid] >= 3) achievement(p.ko + ' 완성!', 'medal_' + ({air:'air',water:'water',waste:'recycle',green:'leaf'}[pid]));
+  }
+  function exploreFind(id, text) {
+    return '<div class="exploreFind"><img src="img/items/' + id + '.png" alt=""><span>' + esc(text) + '</span></div>';
   }
   function doExplore() {
     const R = S.run; if (S.paused || R.energy < E.RULE.exploreCost) return;
@@ -452,15 +550,15 @@
       const r = Math.random();
       if ((needed.length || missingAll.length) && r < 0.45) {
         const pool = needed.length && Math.random() < 0.7 ? needed : missingAll; const id = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-        if (id && !has(id)) { R.items.push(id); lines.push('🎁 <b>' + E.ITEM[id].ko + '</b> (' + E.ITEM[id].en + ')을(를) 찾았어요!'); continue; }
+        if (id && !has(id)) { R.items.push(id); lines.push(exploreFind(id, E.ITEM[id].ko + ' (' + E.ITEM[id].en + ')을(를) 찾았어요!')); continue; }
       }
       const s = ['water', 'food', 'power', 'firstaid'][Math.floor(Math.random() * 4)];
-      if (s === 'firstaid') { R.items.push('firstaid'); lines.push('🩹 구급상자를 찾았어요!'); }
-      else { eff[s] = (eff[s] || 0) + 14; lines.push({ water: '💧 깨끗한 물을 찾았어요.', food: '🍞 먹을 것을 찾았어요.', power: '🔋 배터리를 찾았어요.' }[s]); }
+      if (s === 'firstaid') { R.items.push('firstaid'); lines.push(exploreFind('firstaid', '구급상자를 찾았어요!')); }
+      else { eff[s] = (eff[s] || 0) + 14; lines.push(exploreFind(s === 'power' ? 'battery' : s, { water: '깨끗한 물을 찾았어요.', food: '먹을 것을 찾았어요.', power: '배터리를 찾았어요.' }[s])); }
     }
-    if (Math.random() < risk) { eff.health = (eff.health || 0) - (has('suit') ? 6 : 14); lines.push('🤕 오염된 공기 때문에 다쳤어요.'); }
+    if (Math.random() < risk) { eff.health = (eff.health || 0) - (has('suit') ? 6 : 14); lines.push('<div class="exploreFind danger"><img src="img/ui/scav_warning.png" alt=""><span>오염된 공기 때문에 다쳤어요.</span></div>'); }
     const d = applyEff(eff); R.delta = d;
-    save(); renderBunker(); drawActions('🔭 탐사 결과<br>' + lines.join('<br>') + chgHtml(d)); snapBunker();
+    save(); renderBunker(); drawActions('<div class="exploreReport"><img class="exploreLandscape" src="img/scene/explore.jpg" alt="탐사 지역"><strong>지상 탐사 결과</strong>' + lines.join('') + chgHtml(d) + '</div>'); snapBunker();
     if (R.stats.health <= 0) setTimeout(() => die('explore', '탐사 중 가족 건강이 0이 되었어요.'), 900);
   }
   function doHeal() {
@@ -493,7 +591,7 @@
     R.day++; R.step = 'brief'; R.bonusGiven = false; R.evDone = null; R.q = null; R.qi = 0;
     sock.emit('run', { type: 'day', day: R.day });
     save(); renderBunker(); snapBunker();
-    overlay('<h2>🌙 DAY ' + (R.day - 1) + ' 끝</h2><p>밤사이 벙커의 자원이 이렇게 바뀌었어요.</p>' + chgHtml(d) + (lowWarn ? '<p style="color:#c62828;font-weight:800">' + lowWarn + '</p>' : '') + '<button class="btn yellow big" id="ovOk">DAY ' + R.day + ' 시작 ☀</button>');
+    overlay('<div class="nightStamp"><img src="img/items/notebook.png" alt=""><span>생존 기록</span></div><h2>🌙 DAY ' + (R.day - 1) + ' 끝</h2><p>밤사이 벙커의 자원이 이렇게 바뀌었어요.</p>' + chgHtml(d) + (lowWarn ? '<p style="color:#c62828;font-weight:800">' + lowWarn + '</p>' : '') + '<button class="btn yellow big" id="ovOk">DAY ' + R.day + ' 시작 ☀</button>');
     $('#ovOk').onclick = () => overlay(null);
   }
 
@@ -508,10 +606,12 @@
   }
   function showEnding(resumed) {
     const R = S.run, en = E.ENDINGS[R.ending];
+    clearAchievement();
     snap({ ph: 'ending', ending: R.ending, done: R.done, day: R.day, name: S.name });
     if (!resumed) SFX.ok();
     show('bunker');
-    overlay('<img class="endImg" src="img/scene/' + en.img + '.jpg" alt=""><h2>' + esc(en.ko) + '</h2><p style="font-size:18px">' + esc(en.text) + '</p><p>완성한 프로젝트 <b>' + R.done + '/4</b> · ' + R.day + '일 생존</p><p class="muted">한 번 더 도전해서 더 좋은 결말을 만들어 볼까요?</p><button class="btn yellow big" id="again2">처음부터 다시 도전 ▶</button>');
+    renderBunker(true);
+    overlay('<img class="endImg" src="img/scene/' + en.img + '.jpg" alt=""><h2>' + esc(en.ko) + '</h2><p style="font-size:18px">' + esc(en.text) + '</p><p>완성한 프로젝트 <b>' + R.done + '/4</b> · ' + R.day + '일 생존</p><div class="endingMedals" aria-label="복원 프로젝트 결과">' + E.PROJECTS.map(p=>'<div class="'+(R.proj[p.id]>=3?'earned':'pending')+'">'+medal(p)+'<span>'+esc(p.ko)+'</span><b>'+R.proj[p.id]+'/3</b></div>').join('') + '</div><p class="muted">한 번 더 도전해서 더 좋은 결말을 만들어 볼까요?</p><button class="btn yellow big" id="again2">처음부터 다시 도전 ▶</button>');
     $('#again2').onclick = () => { if (S.paused) return toast('선생님이 멈춰 두었어요.'); newRun(true); };
   }
 })();

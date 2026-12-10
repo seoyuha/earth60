@@ -129,12 +129,53 @@
       const [x, y] = free[best]; used.add(x + ',' + y); return { x: (x + 0.5) * TILE, y: (y + 0.5) * TILE };
     };
     const family = CHARS.filter(c => c.id !== playerChar).map((c, i) => Object.assign({ id: 'f' + i, kind: 'family', char: c.id }, take(true)));
+    // A family member is automatically collected with an empty bag. Ensure each
+    // family cell can be approached from the hatch without crossing another
+    // family cell; otherwise two relatives can accidentally trap a third.
+    const cellOf = p => Math.floor(p.y / TILE) * COLS + Math.floor(p.x / TILE);
+    const neighborCells = k => {
+      const x = k % COLS, y = Math.floor(k / COLS), out = [];
+      if (x > 0) out.push(k - 1); if (x + 1 < COLS) out.push(k + 1);
+      if (y > 0) out.push(k - COLS); if (y + 1 < ROWS) out.push(k + COLS);
+      return out;
+    };
+    function independentlyReachable(group) {
+      const cells = new Set(group.map(cellOf)), startCell = Math.floor(hy / TILE) * COLS + Math.floor(hx / TILE);
+      const seen = new Uint8Array(COLS * ROWS), queue = [startCell]; seen[startCell] = 1;
+      for (let i = 0; i < queue.length; i++) for (const k of neighborCells(queue[i])) {
+        if (seen[k] || cells.has(k) || BLOCK.has(grid[Math.floor(k / COLS)][k % COLS])) continue;
+        seen[k] = 1; queue.push(k);
+      }
+      return [...cells].every(k => neighborCells(k).some(n => seen[n]));
+    }
+    if (!independentlyReachable(family)) {
+      // Prefer changing just one position and keep the seeded item shuffle
+      // exactly as before for already-valid maps.
+      const ranked = free.map(([x,y]) => ({ x:(x+.5)*TILE, y:(y+.5)*TILE }))
+        .sort((a,b) => (Math.hypot(b.x-hx,b.y-hy)-Math.hypot(a.x-hx,a.y-hy)));
+      const apart = (p, group) => group.every(f => Math.abs(f.x-p.x)>TILE || Math.abs(f.y-p.y)>TILE);
+      let fixed = false;
+      for (let i=0; i<family.length && !fixed; i++) for (const p of ranked) {
+        if (!apart(p, family.filter((_,j)=>j!==i))) continue;
+        const next = family.map((f,j)=>j===i ? Object.assign({},f,p) : f);
+        if (independentlyReachable(next)) { Object.assign(family[i],p); fixed=true; break; }
+      }
+      if (!fixed) {
+        const positions=[];
+        for (const p of ranked) {
+          if (apart(p,positions) && independentlyReachable([...positions,p])) positions.push(p);
+          if (positions.length===family.length) break;
+        }
+        if (positions.length===family.length) positions.forEach((p,i)=>Object.assign(family[i],p));
+      }
+      used.clear(); family.forEach(f=>used.add(Math.floor(f.x/TILE)+','+Math.floor(f.y/TILE)));
+    }
     const list = ['water', 'water', 'water', 'food', 'food', 'food'].concat(ITEMS.map(i => i.id).filter(id => id !== 'water' && id !== 'food'));
     const items = [];
     list.forEach((id, i) => { const p = take(false); if (p) items.push({ id: 'i' + i, kind: 'item', item: id, x: p.x, y: p.y }); });
     // 시작 위치: 벙커 입구 옆 (매번 모든 물건을 왕복해서 날라야 함)
     let start = null;
-    { const cands = []; grid.forEach((r, y) => r.forEach((c, x) => { if (c !== '.' && c !== 'H') return; const d = Math.hypot((x + 0.5) * TILE - hx, (y + 0.5) * TILE - hy); if (d > TILE * 1.9 && d < TILE * 3.2) cands.push({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }); }));
+    { const cands = []; grid.forEach((r, y) => r.forEach((c, x) => { if ((c !== '.' && c !== 'H') || used.has(x + ',' + y)) return; const d = Math.hypot((x + 0.5) * TILE - hx, (y + 0.5) * TILE - hy); if (d > TILE * 1.9 && d < TILE * 3.2) cands.push({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }); }));
       start = cands.length ? cands[Math.floor(R() * cands.length)] : { x: hx, y: hy }; }
     return { seed, grid, rooms, roomOf, hatch, hx, hy, family, items, start, flip };
   }

@@ -87,7 +87,7 @@ io.on('connection', sock => {
   sock.on('save', s => { if (me && s && typeof s === 'object') me.P.save = s; });
   sock.on('run', d => {
     if (!me || !d) return; const P = me.P, s = P.stats;
-    if (d.type === 'start') { s.runs++; P.save = null; }
+    if (d.type === 'start') { s.runs++; P.save = null; P.q = null; }
     if (d.type === 'death') s.deaths++;
     if (d.type === 'day') s.bestDay = Math.max(s.bestDay, d.day | 0);
     if (d.type === 'ending') {
@@ -98,27 +98,41 @@ io.on('connection', sock => {
     }
     sendPlayers(me.R);
   });
+  // Reconnect-safe question request: a retry for the same daily question returns
+  // the same generated prompt and does not change the question history.
+  const publicQuestion = q => ({ unit:q.unit,title:q.title,kind:q.kind,prompt:q.prompt,sub:q.sub,say:q.say,choices:q.choices });
   sock.on('q:new', (d, cb) => {
     cb = typeof cb === 'function' ? cb : () => { };
-    if (!me) return cb({ ok: false });
+    if (!me) return cb({ ok: false, retry:true });
     const { R, P } = me;
     if (R.status !== 'play') return cb({ ok: false, err: '아직 게임이 시작되지 않았어요.' });
+    const requestId = typeof d?.requestId === 'string' ? d.requestId.slice(0,80) : '';
+    if(requestId && P.q?.requestId===requestId) return cb({ok:true,q:publicQuestion(P.q)});
     const q = QS.makeQuestion(R.unit, P.recent);
     if (!q) return cb({ ok: false, err: '문제를 불러오지 못했어요.' });
     P.recent.push(q.key); if (P.recent.length > 40) P.recent.shift();
-    P.q = Object.assign({ tries: 0, done: false }, q);
-    cb({ ok: true, q: { unit: q.unit, title: q.title, kind: q.kind, prompt: q.prompt, sub: q.sub, say: q.say, choices: q.choices } });
+    P.q = Object.assign({ tries: 0, done: false, requestId, replies: [] }, q);
+    cb({ ok: true, q: publicQuestion(P.q) });
   });
   sock.on('q:answer', (d, cb) => {
     cb = typeof cb === 'function' ? cb : () => { };
-    if (!me || !me.P.q || me.P.q.done) return cb({ ok: false });
+    if (!me) return cb({ ok:false,retry:true });
+    if (!me.P.q) return cb({ ok:false,err:'질문을 다시 불러와 주세요.' });
     const { R, P } = me, q = P.q, c = d && Number.isInteger(d.choice) ? d.choice : -1;
+    const attempt = Number.isInteger(d?.attempt) && d.attempt>=0 && d.attempt<2 ? d.attempt : null;
+    const requestId = typeof d?.requestId==='string' ? d.requestId : '';
+    if(q.requestId && requestId && q.requestId!==requestId) return cb({ok:false,err:'질문이 변경됐어요. 다시 확인해 주세요.'});
+    // A reply lost in transit is replayed without counting/awarding it again.
+    if(attempt!==null && q.replies?.[attempt]) return cb(q.replies[attempt]);
+    if(q.done || (attempt!==null && q.tries!==attempt)) return cb({ok:false,err:'이미 처리한 응답이에요.'});
     if (R.paused) return cb({ ok: false, paused: true });
     q.tries++;
     const correct = c === q.ans;
     if (q.tries === 1) { P.stats.total++; if (correct) P.stats.correct++; else { P.stats.wrong.push({ q: q.prompt, a: q.choices[q.ans], u: q.unit }); if (P.stats.wrong.length > 40) P.stats.wrong.shift(); } }
     if (correct || q.tries >= 2) q.done = true;
-    cb({ ok: true, correct, tries: q.tries, hint: correct ? '' : q.hint, ans: q.done ? q.ans : -1, sayAfter: q.done ? q.sayAfter : '' });
+    const reply={ ok:true,correct,tries:q.tries,hint:correct?'':q.hint,ans:q.done?q.ans:-1,sayAfter:q.done?q.sayAfter:'',choice:c };
+    if(attempt!==null){if(!q.replies)q.replies=[];q.replies[attempt]=reply;}
+    cb(reply);
     sendPlayers(R);
   });
 

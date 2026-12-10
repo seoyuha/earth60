@@ -22,25 +22,43 @@
 
   // 바닥·벽·가구는 한 번만 그려 두고 다시 씀
   const cache = new Map();
-  function background(house) {
-    const key = house.seed;
-    if (cache.has(key)) return cache.get(key);
-    const cv = document.createElement('canvas'); cv.width = E.W; cv.height = E.H;
-    const g = cv.getContext('2d');
+  let cachePixels = 0;
+  function background(house, scale=1) {
+    const key = house.seed + ':' + scale;
+    if (cache.has(key)) { const cv=cache.get(key); cache.delete(key); cache.set(key,cv); return cv; }
+    const cv = document.createElement('canvas'); cv.width = Math.round(E.W*scale); cv.height = Math.round(E.H*scale);
+    const g = cv.getContext('2d'); g.setTransform(scale,0,0,scale,0,0);
     g.fillStyle = '#20262b'; g.fillRect(0, 0, E.W, E.H);
     const grid = house.grid;
     for (let y = 0; y < E.ROWS; y++) for (let x = 0; x < E.COLS; x++) {
       const c = grid[y][x]; if (c === '#') continue;
       const r = house.roomOf[y][x], st = r >= 0 ? house.rooms[r].style : 'wood';
       const pal = FLOOR[st] || FLOOR.wood;
-      g.fillStyle = pal[(x + y) % 2]; g.fillRect(x * T, y * T, T, T);
+      const fx=x*T,fy=y*T;
+      const floor=g.createLinearGradient(fx,fy,fx+T,fy+T); floor.addColorStop(0,pal[(x+y)%2]); floor.addColorStop(1,pal[(x+y+1)%2]);
+      g.fillStyle=floor;g.fillRect(fx,fy,T,T);
+      if(st.startsWith('wood')){
+        g.strokeStyle='rgba(87,53,26,.14)';g.lineWidth=.8;
+        for(let i=0;i<3;i++){const yy=fy+5+i*12+(x%3);g.beginPath();g.moveTo(fx+3,yy);g.bezierCurveTo(fx+13,yy-2,fx+25,yy+2,fx+37,yy);g.stroke();}
+      } else if(st.startsWith('carpet')){
+        g.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.fillRect(fx+5+i*13,fy+5+j*13,1.7,1.7);
+      } else if(st.startsWith('tile')){
+        g.strokeStyle='rgba(90,83,67,.12)';g.strokeRect(fx+2,fy+2,T-4,T-4);
+      }
+      // 장식용 바닥 선: 충돌 및 이동 판정에는 영향 없음
+      g.strokeStyle = 'rgba(67,45,28,.18)'; g.lineWidth = 1;
+      g.strokeRect(x*T+.5,y*T+.5,T-1,T-1);
+      if (st.startsWith('wood')) { g.beginPath(); g.moveTo(x*T,y*T+T*.48); g.lineTo((x+1)*T,y*T+T*.48); g.stroke(); }
+      if (st.startsWith('carpet')) { g.fillStyle='rgba(255,255,255,.13)'; g.fillRect(x*T+T*.45,y*T+T*.45,2,2); }
       if (c === 'D') { g.fillStyle = '#a77a48'; g.fillRect(x * T, y * T, T, T); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x * T + 4, y * T + 4, T - 8, T - 8); }
     }
     // 벽
     for (let y = 0; y < E.ROWS; y++) for (let x = 0; x < E.COLS; x++) {
       if (grid[y][x] !== '#') continue;
-      g.fillStyle = '#4a3a2e'; g.fillRect(x * T, y * T, T, T);
-      g.fillStyle = '#6b5442'; g.fillRect(x * T, y * T, T, T * 0.35);
+      const xx=x*T,yy=y*T;const wall=g.createLinearGradient(xx,yy,xx,yy+T);wall.addColorStop(0,'#8a755d');wall.addColorStop(.20,'#635040');wall.addColorStop(.24,'#4a4036');wall.addColorStop(1,'#2c2824');
+      g.fillStyle=wall;g.fillRect(xx,yy,T,T);
+      g.strokeStyle='#211d1a';g.lineWidth=1.5;g.strokeRect(xx+.75,yy+.75,T-1.5,T-1.5);
+      g.strokeStyle='rgba(236,205,158,.32)';g.beginPath();g.moveTo(xx+2,yy+2);g.lineTo(xx+T-2,yy+2);g.stroke();
     }
     // 가구 (이어진 같은 글자는 하나로 그림)
     const done = new Set();
@@ -48,13 +66,8 @@
       const c = grid[y][x]; if (!FURN[c] || done.has(x + ',' + y)) continue;
       let w = 1, h = 1; while (grid[y][x + w] === c) w++; while (grid[y + h] && grid[y + h][x] === c) h++;
       for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) done.add((x + xx) + ',' + (y + yy));
-      const [col, emo] = FURN[c], px = x * T + 3, py = y * T + 3, pw = w * T - 6, ph = h * T - 6;
-      g.fillStyle = 'rgba(0,0,0,.25)'; round(g, px + 3, py + 5, pw, ph, 7); g.fill();
-      g.fillStyle = col; round(g, px, py, pw, ph, 7); g.fill();
-      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.stroke();
-      if (c === 'b') { g.fillStyle = '#7fa6d9'; round(g, px + 3, py + ph * 0.35, pw - 6, ph * 0.62, 5); g.fill(); g.fillStyle = '#fff'; round(g, px + 5, py + 4, pw - 10, ph * 0.22, 4); g.fill(); }
-      if (c === 't') { g.fillStyle = '#a7754a'; round(g, px + 4, py + 4, pw - 8, ph - 8, 5); g.fill(); }
-      if (emo) { g.font = Math.min(26, Math.min(pw, ph) * 0.7) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emo, px + pw / 2, py + ph / 2 + 1); }
+      const [col] = FURN[c], px = x * T + 3, py = y * T + 3, pw = w * T - 6, ph = h * T - 6;
+      paintFurniture(g,c,px,py,pw,ph,col);
     }
     // 방 이름
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -74,11 +87,53 @@
     g.strokeStyle = '#c9a25a'; g.lineWidth = 3;
     for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(bx + 24, by + 18 + i * 13); g.lineTo(bx + 2 * T - 24, by + 18 + i * 13); g.stroke(); }
     g.beginPath(); g.moveTo(bx + 24, by + 12); g.lineTo(bx + 24, by + 2 * T - 12); g.moveTo(bx + 2 * T - 24, by + 12); g.lineTo(bx + 2 * T - 24, by + 2 * T - 12); g.stroke();
-    cache.set(key, cv); if (cache.size > 40) cache.delete(cache.keys().next().value);
+    cache.set(key,cv);cachePixels+=cv.width*cv.height;
+    while(cache.size>1 && cachePixels>8_000_000){const old=cache.keys().next().value,im=cache.get(old);cachePixels-=im.width*im.height;cache.delete(old);}
     return cv;
   }
   function round(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
+  // Crisp, illustrated top-down furnishings; all decorative coordinates stay inside original footprints.
+  function paintFurniture(g,c,x,y,w,h,col){
+    g.save();g.translate(x,y);
+    const box=(a,b,cw,ch,fill,stroke='#302920',r=4)=>{
+      const ww=w*cw,hh=h*ch;round(g,w*a,h*b,ww,hh,Math.min(r,ww*.35,hh*.35));g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.25;g.stroke();}
+    };
+    const line=(a,b,c1,d,color='#4b392b',lw=1)=>{g.strokeStyle=color;g.lineWidth=lw;g.beginPath();g.moveTo(w*a,h*b);g.lineTo(w*c1,h*d);g.stroke();};
+    const circle=(a,b,r,fill,stroke='#292b2b')=>{g.beginPath();g.arc(w*a,h*b,Math.min(w,h)*r,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.lineWidth=1;g.strokeStyle=stroke;g.stroke();}};
+    g.fillStyle='rgba(21,18,15,.28)';round(g,2,4,w,h,5);g.fill();
+    const base=g.createLinearGradient(0,0,w,h);base.addColorStop(0,col);base.addColorStop(.55,col);base.addColorStop(1,'#342e2b');
+    box(0,0,1,1,base,'#2d2820',5);
+    box(.035,.035,.93,.93,'rgba(255,244,218,.1)','rgba(255,235,191,.45)',4);
+    if(c==='b'){
+      box(.055,.05,.89,.90,'#e4d9bb','#55483c',5);box(.10,.28,.80,.65,'#4d81b0','#325b87',4);
+      box(.13,.09,.74,.19,'#fff8e6','#b5a68e',4);line(.12,.35,.88,.35,'#a9c9e1',1.8);line(.21,.40,.21,.88,'#83add1',1);
+    }else if(c==='s'){
+      box(.09,.08,.82,.84,'#355776','#1f384c',6);box(.16,.13,.68,.24,'#729bbc','#294864',4);
+      box(.17,.41,.31,.43,'#6690b2','#2e4e69');box(.52,.41,.31,.43,'#6690b2','#2e4e69');box(.035,.19,.13,.72,'#426d90');box(.835,.19,.13,.72,'#426d90');
+    }else if(c==='t'||c==='d'){
+      box(.07,.07,.86,.86,'#b78751','#6b482b',5); for(let i=1;i<5;i++)line(.13,i*.16,.87,i*.16,'#956b40',1);
+      if(c==='d'){box(.23,.10,.54,.37,'#303e46','#191e21');box(.29,.16,.42,.22,'#79b5be','#3c6872');box(.28,.59,.44,.16,'#d1c2ac','#614f3b');}
+    }else if(c==='k'){
+      box(.08,.08,.84,.84,'#d4d9d8','#53636a');box(.18,.18,.64,.45,'#8ca8ac','#3c5c62');box(.27,.26,.46,.29,'#b5dce0','#567a83');circle(.5,.72,.07,'#344f59');
+    }else if(c==='f'){
+      box(.11,.06,.78,.88,'#e0e5de','#59656a');line(.13,.41,.87,.41,'#677779',1.5);box(.72,.18,.06,.13,'#71878a',null,2);box(.72,.55,.06,.23,'#71878a',null,2);
+    }else if(c==='o'){
+      box(.07,.07,.86,.86,'#869097','#3a4247');for(const a of [.28,.72])for(const b of [.28,.72]){circle(a,b,.15,'#27343a','#181d20');circle(a,b,.09,'#53656a','#8c9999');}
+    }else if(c==='v'){
+      box(.07,.12,.86,.62,'#202b33','#14242e');box(.13,.18,.74,.48,'#70a0a7','#4b6a78');line(.24,.30,.44,.22,'#badce0',1.4);box(.36,.77,.28,.13,'#3b4849',null,2);
+    }else if(c==='w'){
+      box(.07,.06,.86,.88,'#946239','#553b2a');line(.5,.1,.5,.9,'#563f2d',1.5);box(.40,.4,.045,.17,'#d2b174',null,1);box(.555,.4,.045,.17,'#d2b174',null,1);
+    }else if(c==='h'){
+      box(.07,.08,.86,.84,'#725037','#483322');const pal=['#b87943','#557c89','#d0ac67','#6b874a'];for(let y=0;y<2;y++){for(let i=0;i<4;i++)box(.15+i*.175,.14+y*.39,.135,.31,pal[(i+y)%4],'#4e4030',1);line(.1,.48+y*.39,.9,.48+y*.39,'#3d2a20',1.5);}
+    }else if(c==='p'){
+      circle(.5,.53,.34,'#976847','#523e2a');circle(.5,.46,.27,'#4b5130','#293e26');
+      for(let i=0;i<6;i++){let ang=i*Math.PI/3;g.save();g.translate(w*.5,h*.44);g.rotate(ang);g.fillStyle=i%2?'#8ebb57':'#4f8844';g.strokeStyle='#28512c';g.lineWidth=.8;g.beginPath();g.ellipse(0,-h*.17,w*.10,h*.23,0,0,Math.PI*2);g.fill();g.stroke();g.restore();}
+    }else if(c==='x'){
+      box(.07,.07,.86,.86,'#b48a55','#624a2e');line(.13,.14,.87,.86,'#77532f',2);line(.87,.14,.13,.86,'#77532f',2);box(.36,.36,.28,.28,'#c6a16f','#86633f',2);
+    }
+    g.restore();
+  }
   function drawItem(g, it, x, y, s, t) {
     const pulse = 1 + Math.sin(t * 4 + x) * 0.05;
     g.save(); g.translate(x, y); g.scale(pulse, pulse);
@@ -126,9 +181,24 @@
     g.restore();
   }
 
+  // Match the backing store to displayed pixels, capped at 2x for memory.
+  // Re-evaluate on layout/device changes, not on every animation frame.
+  const canvasScales=new WeakMap();
+  function renderScale(canvas){
+    const now=performance.now(),dpr=window.devicePixelRatio||1,prev=canvasScales.get(canvas);
+    if(prev&&prev.dpr===dpr&&now-prev.at<500)return prev.scale;
+    const rect=canvas.getBoundingClientRect();
+    const ratio=rect.width&&rect.height?Math.min(rect.width/E.W,rect.height/E.H)*dpr:dpr;
+    const scale=Math.min(2,Math.max(.5,Math.ceil(ratio*4)/4));
+    canvasScales.set(canvas,{dpr,at:now,scale});return scale;
+  }
   /* 상태(st): {px,py, taken:Set|array 물품 id, fam:[id 구조됨], carry:[{item|fam}], t:남은초, me:bool, labels:bool} */
   function drawHouse(g, house, st, time) {
-    g.drawImage(background(house), 0, 0);
+    const scale=renderScale(g.canvas);
+    const w=Math.round(E.W*scale),h=Math.round(E.H*scale);
+    if(g.canvas.width!==w||g.canvas.height!==h){g.canvas.width=w;g.canvas.height=h;}
+    g.setTransform(scale,0,0,scale,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(background(house,scale),0,0,E.W,E.H);
     const taken = st.taken instanceof Set ? st.taken : new Set(st.taken || []);
     const t = time || 0;
     // 물품

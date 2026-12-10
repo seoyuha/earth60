@@ -237,3 +237,293 @@ body.touch .keysHelp{visibility:hidden}
 .imgBtn{border:0;background:none;padding:0;cursor:pointer;transition:transform .1s}
 .imgBtn img{width:min(300px,70vw);display:block}
 .imgBtn:hover{transform:scale(1.04)}.imgBtn:active{transform:scale(.97)}
+
+/* 그래픽 적용 후 가독성 보완 — 기존 원화와 게임 규칙 유지 */
+#btnFull{background:#19343f;box-shadow:inset 0 0 0 2px #dce8e9,inset 0 0 0 4px #45616b;color:#fff;display:grid;place-items:center;border-radius:20%}
+#btnFull::after{content:"";width:52%;aspect-ratio:1;background:linear-gradient(#fff,#fff) left top/35% 10% no-repeat,linear-gradient(#fff,#fff) left top/10% 35% no-repeat,linear-gradient(#fff,#fff) right top/35% 10% no-repeat,linear-gradient(#fff,#fff) right top/10% 35% no-repeat,linear-gradient(#fff,#fff) left bottom/35% 10% no-repeat,linear-gradient(#fff,#fff) left bottom/10% 35% no-repeat,linear-gradient(#fff,#fff) right bottom/35% 10% no-repeat,linear-gradient(#fff,#fff) right bottom/10% 35% no-repeat}
+.endImg{display:block;width:100%;height:auto;max-height:none;object-fit:contain;aspect-ratio:auto;background:#172b33}
+.eventIllustration{display:block;width:100%;height:auto;max-height:clamp(110px,25vh,240px);object-fit:contain;background:#24373e;border-radius:10px;margin:8px 0 12px;border:2px solid #75664b}
+.choice{min-width:0;overflow-wrap:anywhere;color:#253137;background:#fffaf0;border-color:#b7a47b}
+.choice>span:not(.k){min-width:0}.choice .need{white-space:normal;flex-shrink:1;text-align:right}
+.choice.no{opacity:1;color:#772722}.choice.ok{color:#174b26}
+.joinPanel,.tLogin{max-height:calc(100dvh - 42px);overflow:auto}
+.card .row{flex-wrap:wrap}.card .row .btn{max-width:100%}
+.tWatch{grid-template-rows:minmax(0,1fr)}
+@media(max-width:1000px){.tWatch{grid-template-rows:minmax(110px,40%) minmax(0,1fr)}.bkBody{grid-template-rows:minmax(0,1fr) minmax(80px,25%)}.side .box{min-width:0}.side{overflow:auto}}
+@media(max-width:620px){
+ .joinPanel,.tLogin{padding:16px;max-height:calc(100dvh - 42px)}
+ .charPick{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.charPick button img{max-height:120px}
+ .bkTop{flex-wrap:wrap;gap:6px;padding:6px}.bkTitle{font-size:15px;min-width:120px}.energy{font-size:12px;padding:4px 8px}.people img{width:28px;height:28px}
+ .bkBody{display:flex;flex-direction:column;overflow:auto;padding:6px;gap:6px}.stats{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px}.bkMain{flex:none;min-height:250px;overflow:visible}.card{width:100%;max-height:none;margin:0;padding:12px;overflow:visible}.side{flex:none;flex-direction:column;overflow:visible}.side .box{flex:none}.q{font-size:20px}.choice{font-size:16px;padding:8px}.acts{grid-template-columns:1fr}
+ .createRow{grid-template-columns:1fr}.roomItem{flex-wrap:wrap}.tHead{gap:6px;padding:6px}.tInfo{min-width:100px}.tWatch{padding:6px;gap:6px}.tTabs{padding-left:6px}.deadPanel{padding:24px 28px}.panel#ovBody{padding:14px}
+}
+
+/* 복고풍 생존 HUD — 원본 그래픽 기반, 게임 규칙 변경 없음 */
+#scav .scavTop,#scav .scavBottom{background:linear-gradient(180deg,#39484b,#1b2529);border-block:2px solid #6e6550;box-shadow:inset 0 1px #a39b81}
+#scav .alarm b{display:flex;align-items:center;gap:5px;animation:none;color:#ffe293}
+#scav .alarm img{width:26px;height:26px;object-fit:contain}
+#scav .timer{flex:none;display:grid;place-items:center;width:174px;aspect-ratio:483/219;padding:0 0 2px;border:0;border-radius:0;background: url(img/ui/scav_timer.png) center/100% 100% no-repeat;font-size:35px;letter-spacing:0;text-shadow:0 2px 2px #000;color:#ff7060}
+#scav .timer.warn{animation:none;color:#ffb3a1;filter:drop-shadow(0 0 6px #e54c31)}
+#scav.urgent .scavTop{border-color:#e05b42;background:linear-gradient(#552f2b,#261d1b)}
+#scav.urgent #cv{box-shadow:0 0 0 3px #bc4835,0 10px 30px #000}
+.bagIco img{display:block;width:40px;height:40px;object-fit:contain}
+#scav .bag{border:2px solid #a8915d;background:#202c30;border-radius:9px}
+#scav .slots div{border-color:#a18d61;background:#111e23;box-shadow:inset 0 2px 5px #0008}
+#scav .slots.full div{border-color:#e4b54d}
+#scav .scMsg{max-width:94%;width:max-content;background:#f6e6bb;color:#352a1d;border:2px solid #8f6f3f;box-shadow:0 4px 10px #0008;border-radius:7px}
+#bunker .bkTop{background:linear-gradient(#354d53,#203439);border-bottom:3px solid #a18a5c}
+#bunker .stats,#bunker .box{border:2px solid #63777a;background:linear-gradient(150deg,#294148,#15282d);border-radius:9px;box-shadow:inset 0 1px #a3aaa055}
+#bunker .stat{padding:6px 7px;border:1px solid #758b8c55;background:#101e24;border-radius:7px}
+#bunker .stat .bar{border:1px solid #889b9c;background:#0a1519;height:13px}
+#bunker .card{background:linear-gradient(105deg,#f2e5c8,#fff9eb 22%,#f8edd6);border:3px solid #a58b5b;border-radius:9px;box-shadow:0 6px 20px #0009,inset 0 0 0 2px #fff5dc;margin:auto;max-height:100%;min-height:0}
+#bunker .journey{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:7px;flex:none;padding:5px;border:1px solid #a99464;border-radius:8px;background:#14282ddd}
+#bunker .journey span{font-size:12px;text-align:center;padding:6px 2px;color:#d6e0df;border:1px solid #718487;border-radius:5px;line-height:1.3}
+#bunker .journey .current{background:#f4cb66;color:#332819;font-weight:900;border-color:#ffe6a1}
+#bunker .journey .complete{background:#315d42;color:#e7ffd9;border-color:#80a378}
+#bunker .bkMain{gap:4px}#bunker .card{flex-shrink:1}
+#bunker .fb.ok{border-left:4px solid #4c8a4d;background:#e3efd8}#bunker .fb.no{border-left:4px solid #bc6e40;background:#fff0d7}
+#bunker .inv{border:1px solid #84939555;border-radius:5px}#bunker .proj .st i{border:1px solid #87958b77}
+@media(max-width:620px){#scav .scavTop{flex-wrap:wrap;gap:5px;padding:5px}#scav .alarm{flex:1;min-width:120px}#scav .alarm span{font-size:11px}#scav .timer{width:115px;font-size:23px}#scav .goal{flex-basis:100%;justify-content:center}#scav .goal .fam{font-size:11px;padding:2px 4px}#scav .goal .fam img{width:24px;height:24px}#scav .scavBottom{flex-wrap:wrap;gap:5px;padding:5px}#scav .keysHelp{display:none}#scav .bag{padding:2px 5px;gap:4px}#scav .slots{grid-template-columns:repeat(4,30px)}#scav .slots div{height:30px}#scav .bagIco img{width:28px;height:28px}#scav #btnEvac{font-size:13px;padding:8px}#bunker .journey{margin:3px 0}#bunker .journey span{font-size:11px}#bunker .card{margin:0}}
+@media(prefers-reduced-motion:reduce){#scav .alarm b,#scav .timer.warn,#bunker .stat.low .lab{animation:none}}
+
+/* Original-art achievement presentation; no scoring changes. */
+.projectMedal{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:4px}
+#bunker .proj.mastered{border:1px solid #c6a457;border-radius:6px;padding:4px;background:#294638}
+#bunker .act.mastered{opacity:1;background:#e2ecd6;border-color:#729166;color:#27442b}
+.survivalJournal{padding:14px 16px;background:repeating-linear-gradient(0deg,#0000 0 27px,#9b805121 27px 28px),#f8edcf;border:1px solid #c0a474;border-left:4px solid #a98b56;border-radius:5px;margin:12px 0;color:#40301c;line-height:1.7;box-shadow:inset 0 0 10px #a98b561a}
+.survivalJournal h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:18px}.survivalJournal h4 img{width:30px;height:30px;object-fit:contain}.survivalJournal details{font-size:13px}.survivalJournal summary{cursor:pointer;font-weight:700}.survivalJournal ul{max-height:140px;overflow:auto;padding-left:20px}
+.achievementFx{position:fixed;z-index:9999;top:12%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 24px;background:#172f36f5;border:2px solid #ddba64;border-radius:12px;box-shadow:0 6px 24px #0008;color:#fff1c2;pointer-events:none;text-align:center;width:max-content;max-width:90vw;animation:awardIn .24s ease-out}.achievementFx img{width:auto;max-width:220px;height:70px;object-fit:contain}.achievementFx strong{font-size:18px}
+@keyframes awardIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+.endingMedals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0}.endingMedals>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;border:1px solid #b9a16b;border-radius:7px;background:#f7ebcb;color:#49381e;font-size:12px;text-align:center}.endingMedals img{width:54px;height:54px;margin:0}.endingMedals .pending img{filter:grayscale(1);opacity:.4}.endingMedals .earned{background:#e3edcf;border-color:#789753}.endingMedals b{font-size:14px}
+@media(max-width:480px){.endingMedals{grid-template-columns:repeat(2,minmax(0,1fr))}.achievementFx{top:8%;padding:8px 14px}.achievementFx img{height:50px}.survivalJournal{padding:10px}}@media(prefers-reduced-motion:reduce){.achievementFx{animation:none}}
+
+/* v4: 탐사 보고서와 관전 상태 */
+.exploreReport{display:grid;gap:8px;text-align:left;color:#27332e;min-width:0}
+.exploreReport .exploreLandscape{width:100%;max-height:150px;object-fit:cover;border-radius:7px;border:2px solid #695942;display:block}
+.exploreReport>strong{font-size:1.15em;color:#344e37}
+.exploreFind{display:flex;align-items:center;gap:10px;background:#fff4d9;border:1px solid #ae9b74;border-radius:7px;padding:6px 10px;color:#332a20;overflow-wrap:anywhere}
+.exploreFind img{width:46px;height:46px;object-fit:contain;flex:none}
+.exploreFind.danger{background:#ffe2d6;border-color:#b34e3f;color:#792d22}
+.pc{border-color:#c1b69e;background:#fff8e8;box-shadow:0 2px 4px #23343b20}
+.pc.sel{border-color:#ac781d;box-shadow:0 0 0 2px #f4ce76}
+.pc .top{padding-right:56px}.pc .meta{flex-wrap:wrap;gap:4px 8px}.pc .connection{font-weight:800}.pc .connection.online{color:#357747}.pc .connection.offline{color:#805b4e}
+.specSteps{display:flex;gap:3px;margin:4px 0 8px}.specSteps i{flex:1;height:7px;border:1px solid #89918b;background:#35454b;border-radius:3px}.specSteps i.done{background:#b1d15c;border-color:#c9de87}
+@media(max-width:600px){.specInfo .sgrid{grid-template-columns:1fr}.exploreFind img{width:36px;height:36px}}
+
+/* v5: 교사 결과 및 영어 미션 진행 표시 */
+.resultSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.resultSummary>div{display:flex;align-items:center;gap:10px;padding:12px;background:#f8edcf;border:2px solid #a58b5b;border-radius:8px;color:#40301c;box-shadow:0 3px 7px #0002}.resultSummary img{width:45px;height:45px;object-fit:contain;flex:none}.resultSummary span{font-size:12px;min-width:0}.resultSummary strong{display:block;font-size:24px;color:#25484d}.resultTableWrap{overflow:auto;border:2px solid #a58b5b;border-radius:8px}.tResult table{min-width:880px;background:#fff9eb}.tResult th{background:#294148}.tResult td{border-color:#e7d9bb}.tResult tr:nth-child(even) td{background:#f3ead5}.resultEnding{display:inline-block;background:#e4ecd7;border:1px solid #a6b693;padding:3px 7px;border-radius:4px;white-space:nowrap;color:#304b31}.resultPips{display:flex;gap:3px;margin-bottom:3px}.resultPips i{width:15px;height:8px;background:#d4cbb7;border:1px solid #9d937c;border-radius:2px}.resultPips i.done{background:#78a446;border-color:#527533}.resultAccuracy{width:80px;height:8px;background:#d4cbb7;border-radius:4px;overflow:hidden;margin-bottom:4px}.resultAccuracy i{display:block;height:100%;background:#5d9146}.missionProgressLabel{display:flex;align-items:center;gap:8px;color:#394b39;margin:0 0 5px}.missionProgressLabel img{width:26px;height:26px;object-fit:contain}.missionProgressLabel span{margin-left:auto;font-weight:800;color:#71572a}.qprog i.cur{outline:2px solid #bd8d39;outline-offset:1px}.choice:focus-visible,.btn:focus-visible{outline:3px solid #2582a0;outline-offset:3px}@media(max-width:800px){.resultSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.resultSummary>div{padding:8px}.resultSummary img{width:32px;height:32px}.resultSummary strong{font-size:20px}}@media(max-width:360px){.resultSummary{grid-template-columns:1fr}}
+
+/* v6: original-art living vignette and nonblocking mission transitions. */
+.livingScene{position:relative;isolation:isolate;overflow:hidden;border:2px solid #68573b;border-radius:7px;min-height:156px;margin:8px 0 12px;background:#24353a;color:#fff4d2;padding:9px 12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px #bca471}
+.livingBackdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}.livingScene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#142529a8,transparent 40%,#142529e8)}
+.livingCaption{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;text-shadow:0 2px 3px #000;font-size:12px}.livingCaption strong{font-size:15px}.livingPeople{display:flex;justify-content:center;gap:8px;align-items:end;flex-wrap:wrap;margin-top:6px}.livingPerson{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:54px;max-width:90px;padding:3px 5px;background:#182b31e8;border:1px solid #c9a867;border-radius:6px;text-align:center}.livingPerson img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 2px 1px #0008)}.livingPerson b{font-size:12px}.livingPerson small{font-size:10px;color:#d0e5c2}.livingPerson.absent img{filter:grayscale(1);opacity:.65}.livingPerson.absent{border-color:#d29680}.livingPerson.absent small{color:#ffcfb6}
+.missionFinished{display:flex;align-items:center;gap:8px;padding:5px 9px;margin-bottom:10px;border:1px solid #8ba373;border-radius:5px;background:#e5edd1;color:#334e2d;font-weight:800;font-size:13px}.missionFinished img{width:24px;height:24px;object-fit:contain}.missionFinished b{margin-left:auto}.actionIcon{width:29px;height:29px;object-fit:contain;vertical-align:middle;margin-right:4px}.nightStamp{display:flex;justify-content:center;align-items:center;gap:8px;color:#71572a;font-weight:800}.nightStamp img{width:40px;height:40px;object-fit:contain}
+#bunker .bkMain .card{min-width:0;max-height:none;flex:1 1 auto;margin:0 auto 6px;overscroll-behavior:contain}#bunker .journey.phaseArrival .current{animation:phaseMark .45s ease-out}@keyframes phaseMark{from{box-shadow:inset 0 0 0 2px #fff6c4;filter:brightness(1.25)}to{box-shadow:none;filter:none}}
+@media(min-width:621px) and (max-height:740px){.livingScene{min-height:128px}.livingPerson img{width:43px;height:43px}.livingScene{padding:5px 8px}}
+@media(max-width:620px){#bunker .bkBody{min-width:0}#bunker .bkMain .card{flex:none;margin:0;overflow:visible}#bunker .bkMain{min-width:0}#bunker .bkMain .scene{border-radius:7px}.livingScene{min-height:140px;padding:6px}.livingPerson{min-width:48px;padding:3px}.livingPerson img{width:46px;height:46px}.livingPeople{gap:4px}.livingCaption{font-size:11px}.livingCaption strong{font-size:13px}.missionFinished{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#bunker .journey.phaseArrival .current{animation:none}}
+/* V7: native-resolution illustrated inlays and scalable comic UI. */
+:root{--ink:#202c31;--paper:#fff2d0;--brass:#c39a42;--teal:#123e4a;--cream:#fffaf0}
+#title .hot:not(.round){background-size:100% 100%;background-repeat:no-repeat;border-radius:8px;filter:drop-shadow(0 2px 1px #000b);transition:filter .15s,transform .12s}
+#title #btnEnter{background-image:url(img/ui/hd/enter.png)}
+#title #btnContinue{background-image:url(img/ui/hd/continue.png)}
+#title #btnHow{background-image:url(img/ui/hd/how.png)}
+#title #btnTeacher{background-image:url(img/ui/hd/teacher.png)}
+#title .hot:not(.round):hover{filter:brightness(1.13) drop-shadow(0 3px 5px #f8d56f)}
+#title .hot:not(.round):active{transform:translateY(1px);filter:brightness(.9)}
+#title #btnSound{background:url(img/ui/hd/sound.png) center/100% 100% no-repeat}
+#title .titleStage:has(#soundOff:not(.hidden)) #btnSound{background-image:url(img/ui/hd/mute.png)}
+.btn{color:#332d25;background:linear-gradient(180deg,#fff8e4 0%,#f6e8c8 47%,#ddcba7 49%,#f7ecd4 100%);border:2px solid #4e493e;border-radius:9px;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #a58c66,0 3px 0 #252a2c85;transition:filter .15s,transform .12s;position:relative}
+.btn.yellow{color:#342300;background:linear-gradient(#ffe886,#f3b72b 55%,#e49b16 56%,#f9c840);border-color:#62451f}
+.btn.green{color:#fff;background:linear-gradient(#5d9d43,#367938 55%,#23592c 56%,#427c36);border-color:#274a28;text-shadow:0 1px 1px #173019}
+.btn.red{color:#fff;background:linear-gradient(#de6f58,#ad3b32 56%,#8e3026 57%,#bd4c38);border-color:#5e2922;text-shadow:0 1px 2px #4b1815}
+.btn.blue{color:white;background:linear-gradient(#4ba6c2,#24657e 55%,#194e64 56%,#37849d);border-color:#184955;text-shadow:0 1px 1px #10414e}
+.btn.ghost{background:#fffcf4;color:#374950;border:2px solid #98866a;box-shadow:inset 0 1px #fff}
+.btn:hover:not(:disabled){filter:brightness(1.065)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 4px #0004}
+.panel,#bunker .card{background:linear-gradient(125deg,#fffaf1,#f6e7c7);border:3px solid #8e7954;border-radius:11px;box-shadow:0 8px 25px #0007,inset 0 0 0 2px #fff9e7}
+.panel h2,#bunker .card h3{color:#243f42;text-wrap:balance}
+input,select{border-color:#aa966d;box-shadow:inset 0 1px 3px #846b3e22}
+#scav .timer{background:url(img/ui/hd/timer.png) center/100% 100% no-repeat;aspect-ratio:3.6;width:195px;color:#ffdfb2;font-variant-numeric:tabular-nums;font-size:30px;text-shadow:0 2px 2px #000;padding-bottom:2px}
+#scav .timer.warn{color:#fff2c7;filter:drop-shadow(0 0 5px #e54c31)}
+#scav .alarm img{width:30px;height:30px}
+#bunker .stat{position:relative;padding:8px 8px 7px;border:1px solid #7ba4aa;background:linear-gradient(#1c4856,#0e2933);box-shadow:inset 0 0 0 2px #0b2027,0 2px 3px #0005;border-radius:6px}
+#bunker .stat .lab{gap:4px;align-items:center;color:#f3f0df}
+#bunker .stat.low .lab{color:#ffae94}
+#bunker .stat .bar{height:14px;border:1px solid #a7cbd0;border-radius:4px;box-shadow:inset 0 2px 4px #0009;background:#071e27}
+#bunker .stat .bar i{border-radius:3px;box-shadow:inset 0 3px 0 #fff4,inset 0 -2px 0 #0003;min-width:0}
+#bunker .dayBadge{min-width:99px;background:linear-gradient(#ffe5ac,#fff4d5 36%,#e5cca3);border:2px solid #765c36;border-radius:6px;box-shadow:inset 0 0 0 2px #fff6dc;color:#34291d}
+#bunker .energy{border:1px solid #a0c77e;background:linear-gradient(#426b3b,#255335);color:#f5f5cf;box-shadow:inset 0 1px 0 #9ccb78}
+#bunker .journey .current{box-shadow:inset 0 1px #fff1bd,0 2px 4px #0005}
+#bunker .q{color:#1d353a;line-height:1.42;overflow-wrap:anywhere}
+#bunker .choice,.specInfo .choice{background:linear-gradient(#fffef8,#edf1df);border:2px solid #899777;border-radius:8px;box-shadow:inset 0 1px #fff;color:#273531;overflow-wrap:anywhere;min-width:0}
+#bunker .choice .k{background:#fff3cc;border:2px solid #837b5a;color:#3b3b2e}
+#bunker .choice:hover:not(:disabled){border-color:#4e8b50;background:#e7f0db;box-shadow:0 0 0 2px #8fbc8145}
+#bunker .choice.ok{background:#d6eed3;border-color:#3b8b4a}
+#bunker .choice.ok .k{background:#387b40;color:white;border-color:#275e2f}
+#bunker .choice.no{background:#f7ded5;border-color:#b45b49;color:#9c352e}
+#bunker .choice.no .k{background:#ab4539;color:white;border-color:#853a29}
+#bunker .qprog i{height:10px;border:1px solid #8a947a;border-radius:4px}
+#bunker .missionProgressLabel{padding:6px 9px;background:linear-gradient(#eaf6dd,#dceccf);border:1px solid #99aa82;border-radius:6px;color:#20492d}
+#bunker .inv img,.actionIcon,.projectMedal,.endingMedals img,.exploreFind img{filter:drop-shadow(0 1px 1px #14232745)}
+#bunker .box h4{color:#f8e3ab;border-bottom:1px solid #8b947052;padding-bottom:6px}
+#bunker .proj.mastered,.endingMedals .earned{box-shadow:inset 0 0 0 1px #cead60}
+.spec,.pc,.resultSummary>div{border:2px solid #9b855e;border-radius:9px}
+@media(max-width:620px){#scav .timer{width:115px;font-size:20px}#scav .alarm img{width:23px;height:23px}#bunker .stat{padding:5px}#bunker .stat .bar{height:10px}#bunker .choice{font-size:16px;padding:8px}}
+@media(prefers-reduced-motion:reduce){.btn,#title .hot,#bunker .stat .bar i{transition:none}}
+
+#title #soundOff:not(.hidden){color:transparent;font-size:0}
+#bunker .statLabel{display:flex;gap:5px;align-items:center;min-width:0}
+#bunker .statLabel img{width:21px;height:21px;object-fit:contain;filter:drop-shadow(0 1px 1px #0008)}
+#bunker .stat .lab>span:last-child{white-space:nowrap}
+#bunker .qprog i.on{background:linear-gradient(#a8ce61,#5c963b)}
+@media(max-width:620px){#bunker .statLabel img{width:16px;height:16px}#bunker .statLabel{gap:3px}}
+/* Browser QA fixes: preserve readable controls on both dark and light panels. */
+.tHead .btn.ghost{color:#fff;background:linear-gradient(#485e63,#293d43);border:2px solid #a5bdba;box-shadow:inset 0 1px #ffffff55}
+.tHead .btn.ghost:hover:not(:disabled){background:#3f5c64}
+#bunker .bkMain .card{flex:0 1 auto;margin:0 auto 12px;min-height:0;overflow:auto;scroll-padding:12px 0 28px}
+@media(max-width:620px){#bunker .bkBody{padding-bottom:34px}#bunker .bkMain .card{flex:none;overflow:visible;margin:0;padding-bottom:26px}}
+/* V8: final-day wording and a clear ending transition. */
+#bunker .journey.finalDay{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ovBody:has(.endingMedals){scroll-padding-bottom:24px}
+@media(max-width:620px){#ovBody:has(.endingMedals){max-height:calc(100dvh - 55px);padding-bottom:24px}#ovBody:has(.endingMedals) h2{font-size:22px}}
+/* V9 classroom roster: stable compact count for a full class. */
+.tRosterCount{display:inline-block;margin-top:5px;padding:3px 9px;background:#344d50;border:1px solid #819c98;border-radius:5px;color:#f5ecc8;font-size:12px;font-weight:800;line-height:1.4}
+/* V10: modern comic game polish, keeping the approved original art and controls. */
+:root{--v10-gold:#edc36f;--v10-teal:#74c8b7;--v10-dark:#142d39}
+#cv,#specCv{width:960px;height:auto;image-rendering:auto}
+#scav .scavTop,#scav .scavBottom,#bunker .bkTop{background:linear-gradient(105deg,#122a35,#263e45 49%,#152b33);border-color:#8e825e;box-shadow:inset 0 1px #99c1ba55,0 3px 12px #0005}
+#cv{outline:2px solid #8c764c;border-radius:11px;box-shadow:0 0 0 1px #1a2021,0 7px 20px #0009}
+#scav .timer{filter:drop-shadow(0 2px 5px #000b);font-weight:1000}
+#scav .timer.warn{filter:drop-shadow(0 0 7px #f15d42)}
+#bunker .stats,#bunker .box{background:linear-gradient(150deg,#244c58,#122a35 65%);border:1px solid #7a9b9e;box-shadow:inset 0 0 0 2px #0b222766,0 5px 14px #0005;border-radius:10px}
+#bunker .stat{background:linear-gradient(135deg,#214b58,#0b2b38);border-color:#719898;box-shadow:inset 0 1px 0 #b4e0e122,0 2px 4px #0006;border-radius:7px}
+#bunker .stat .bar{background:#071c25;border-color:#7eacb2;height:12px}
+#bunker .stat .bar i{background-image:linear-gradient(180deg,#fff6,#fff0 52%,#001e3030)!important;box-shadow:inset 0 1px #fff7}
+#bunker .journey{background:linear-gradient(135deg,#122d38e8,#1c393fef);border-color:#82a19e;box-shadow:0 4px 10px #0008}
+#bunker .journey span{font-weight:700;border-color:#708e94}
+#bunker .journey .current{background:linear-gradient(#fbe5a4,#e9ae42);color:#372915;box-shadow:inset 0 1px #fff8,0 2px 8px #ad792a55}
+#bunker .card,.panel{background:linear-gradient(145deg,#fffdf5 0%,#fff5d9 54%,#f0e3c4 100%);border:2px solid #b0986c;box-shadow:inset 0 0 0 2px #fff8de,0 10px 24px #0007;border-radius:12px}
+#bunker .card h3{font-weight:850;letter-spacing:-.025em}
+#bunker .card .tag{border:1px solid #fff3;box-shadow:0 1px 2px #0002}
+#bunker .missionProgressLabel{background:linear-gradient(110deg,#e4f0c6,#f4f1da);border-color:#809c68;border-radius:7px}
+#bunker .choice,.specInfo .choice{background:linear-gradient(#fffef8,#e9efd9);border:1.5px solid #7d9271;box-shadow:inset 0 1px #fff,0 2px 0 #586e3629;border-radius:9px}
+#bunker .choice .k{border:2px solid #b08f49;background:linear-gradient(#fff8d6,#e5cc8e);box-shadow:0 1px 2px #0002}
+#bunker .choice.ok,.specInfo .choice.ok{background:linear-gradient(#e5f7d3,#c8e6b7);border-color:#428f53}
+#bunker .choice.ok .k{background:#347a42;color:#fff;border-color:#275e2f}
+#bunker .choice.no,.specInfo .choice.no{background:linear-gradient(#ffe9e0,#f4d2c1);border-color:#b65b49}
+#bunker .choice.no .k{background:#a74536;color:#fff;border-color:#763026}
+.btn{border-radius:10px;letter-spacing:-.01em;box-shadow:inset 0 1px #fff8,inset 0 -2px #0003,0 3px 0 #1b282980,0 5px 10px #0002}
+.btn.yellow{background:linear-gradient(#ffe49c,#eab442 54%,#d58f24 55%,#f7c85d);border-color:#725021}
+.btn.green{background:linear-gradient(#66b65e,#33834c 55%,#22663f 56%,#44925c)}
+.btn.blue{background:linear-gradient(#5fc2ce,#267b8f 55%,#22566c 56%,#317f91)}
+.btn.red{background:linear-gradient(#e67a66,#b43e38 55%,#8f2b2b 56%,#bf5046)}
+.btn.ghost{box-shadow:inset 0 1px #fff7}
+.livingPerson{background:linear-gradient(#243e49ef,#12262deb);border-color:#d0ac60;box-shadow:0 3px 8px #0007}
+#bunker .proj .st i.on{background:linear-gradient(#b0dc7a,#5eac5d);border:1px solid #a4c37f}
+#bunker .act:not(:disabled){border-color:#8c9e7b;box-shadow:0 2px 3px #27382b22;background:linear-gradient(#fffdf4,#eeeeda)}
+#bunker .act:not(:disabled):hover{border-color:#507d56;background:#e4efda}
+#bunker .act.mastered{border-color:#87a973;background:linear-gradient(#eaf3ce,#d5e8c1)}
+.achievementFx{border-color:#f0ca80;box-shadow:0 8px 25px #0008,0 0 15px #ddae5733}
+.tHead{background:linear-gradient(115deg,#16404d,#1c3139 67%);border-bottom:1px solid #80a8ac}
+.pc,.resultSummary>div{background:linear-gradient(140deg,#fffaf0,#f0e6c9);box-shadow:0 2px 6px #15282b20}
+.pc.sel{border-color:#c69945;box-shadow:0 0 0 2px #e9c76c,0 2px 7px #0002}
+@media(max-width:620px){#bunker .stat .bar{height:9px}#bunker .card,.panel{border-radius:9px}}
+@media(prefers-reduced-motion:reduce){.btn,.choice,#bunker .journey span{transition:none!important}}
+
+#scav{background:radial-gradient(ellipse at center,#382f26 0%,#1b2428 58%,#111b20 100%)}
+/* Tablet landscape: keep survival HUD, current card and inventory together. */
+@media(min-width:820px) and (max-width:1366px) and (orientation:landscape){
+ #bunker .bkTop{gap:9px;padding:6px 10px;min-height:55px}
+ #bunker .bkTitle{font-size:17px;min-width:0}
+ #bunker .dayBadge{min-width:88px;padding:3px 8px}
+ #bunker .dayBadge b{font-size:24px}
+ #bunker .energy{padding:5px 10px;font-size:13px}
+ #bunker .energy b{font-size:17px}
+ #bunker .people img{width:31px;height:31px}
+ #bunker .bkBody{display:grid;grid-template-columns:clamp(142px,15%,190px) minmax(0,1fr) clamp(170px,19%,226px);grid-template-rows:minmax(0,1fr);gap:7px;padding:7px;overflow:hidden}
+ #bunker .stats{grid-column:1;grid-row:1;gap:6px;padding:7px;overflow:auto}
+ #bunker .stat{padding:7px 6px;border-radius:6px}
+ #bunker .stat .lab{font-size:12px;gap:3px}
+ #bunker .statLabel img{width:18px;height:18px}
+ #bunker .stat .bar{height:10px}
+ #bunker .bkMain{grid-column:2;grid-row:1;min-height:0;min-width:0;overflow:hidden;gap:3px}
+ #bunker .journey{margin:3px 2px;gap:3px;padding:4px}
+ #bunker .journey span{font-size:11px;padding:5px 2px}
+ #bunker .bkMain .card{width:100%;padding:12px 13px;margin:0 auto 5px;max-height:100%;border-radius:9px;overflow:auto}
+ #bunker .card h3{font-size:20px;margin:3px 0 5px}
+ #bunker .card .tag{font-size:12px;padding:3px 8px;margin-bottom:4px}
+ #bunker .q{font-size:21px;line-height:1.28;margin:6px 0 4px}
+ #bunker .qsub{font-size:14px;margin-bottom:7px}
+ #bunker .choices{gap:5px}
+ #bunker .choice{font-size:16px;line-height:1.28;padding:6px 10px;gap:7px;min-height:37px}
+ #bunker .choice .k{width:27px;height:27px;font-size:14px}
+ #bunker .choice small{font-size:12px;line-height:1.25}
+ #bunker .choice .need{font-size:11px}
+ #bunker .missionProgressLabel,#bunker .missionFinished{margin-bottom:5px;padding:4px 8px}
+ #bunker .missionProgressLabel img,#bunker .missionFinished img{width:22px;height:22px}
+ #bunker .eventIllustration{max-height:clamp(100px,20vh,152px);margin:5px 0 8px}
+ #bunker .fb{padding:7px 9px;margin-top:7px;font-size:14px;line-height:1.35}
+ #bunker .card .row{margin-top:8px;gap:6px}
+ #bunker .card .row .btn{padding:8px 12px;font-size:15px}
+ #bunker .livingScene{min-height:128px;margin:5px 0 8px;padding:5px 8px}
+ #bunker .livingPerson{min-width:52px;padding:3px 5px}
+ #bunker .livingPerson img{width:46px;height:46px}
+ #bunker .survivalJournal{margin:7px 0;padding:9px 11px;line-height:1.45}
+ #bunker .survivalJournal h4{font-size:16px;margin-bottom:4px}
+ #bunker .survivalJournal p{margin:5px 0}
+ #bunker .acts{gap:6px;margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bunker .act{padding:7px 8px;font-size:13px;line-height:1.3;min-width:0}
+ #bunker .act b{font-size:14px;line-height:1.3}
+ #bunker .act small{font-size:11px}
+ #bunker .act .cost{font-size:12px;padding:1px 6px}
+ #bunker .exploreReport{gap:4px}
+ #bunker .exploreReport .exploreLandscape{max-height:100px}
+ #bunker .exploreFind{padding:4px 7px;gap:7px}
+ #bunker .exploreFind img{width:32px;height:32px}
+ #bunker .side{grid-column:3;grid-row:1;flex-direction:column;gap:6px;overflow:auto}
+ #bunker .side .box{flex:none;min-width:0;padding:8px}
+ #bunker .box h4{font-size:14px;margin-bottom:5px;padding-bottom:4px}
+ #bunker .proj{margin-bottom:5px;padding:3px}
+ #bunker .proj .nm{font-size:11px;line-height:1.3;gap:3px}
+ #bunker .proj .st{gap:2px;margin-top:3px}
+ #bunker .proj .st i{height:7px}
+ #bunker .projectMedal{width:21px;height:21px}
+ #bunker .invList{gap:4px}
+ #bunker .inv{font-size:11px;gap:3px;padding:3px 4px}
+ #bunker .inv img{width:19px;height:19px}
+ #scav .scavTop,#scav .scavBottom{padding:5px 9px;gap:8px}
+ #scav .alarm span{font-size:12px}
+ #scav .timer{width:174px;font-size:27px}
+ #scav .goal .fam{font-size:12px;padding:3px 6px}
+ #scav .goal .fam img{width:28px;height:28px}
+ #scav .slots{grid-template-columns:repeat(4,42px)}
+ #scav .slots div{height:37px}
+ #scav .bagIco img{width:32px;height:32px}
+ #scav #btnEvac{font-size:15px;padding:8px 12px}
+ body.touch .joy{width:108px;height:108px;left:8px;bottom:76px}
+ body.touch .joy .knob{width:46px;height:46px;margin:-23px 0 0 -23px}
+ #overlay:not(.dead) #ovBody{max-height:calc(100dvh - 40px);padding:15px 20px}
+ #ovBody:has(.endingMedals){max-width:min(660px,92vw);max-height:calc(100dvh - 42px);padding:14px 20px 19px}
+ #ovBody:has(.endingMedals) .endImg{width:auto;height:min(31vh,260px);aspect-ratio:16/9;max-width:100%;object-fit:contain;margin:0 auto 5px}
+ #ovBody:has(.endingMedals) h2{font-size:23px;margin:6px 0}
+ #ovBody:has(.endingMedals) p{font-size:15px!important;margin:7px 0;line-height:1.35}
+ #ovBody:has(.endingMedals) .endingMedals{margin:7px 0;gap:5px}
+ #ovBody:has(.endingMedals) .endingMedals>div{padding:5px}
+ #ovBody:has(.endingMedals) .endingMedals img{width:40px;height:40px}
+ #ovBody:has(.endingMedals) #again2{font-size:15px;padding:8px 14px;margin-top:4px}
+}
+/* Reserve the ending artwork space while it loads over slower school Wi-Fi. */
+#ovBody .endImg{aspect-ratio:16/9}
+
+/* Student-only restart. Clear label, separate from the evacuation action. */
+.restartBtn{flex:none;white-space:nowrap;font-size:14px;padding:7px 12px;background:linear-gradient(#465b65,#263c46);color:#fff4d4;border:2px solid #ad9361;box-shadow:inset 0 1px #fff3,0 2px 3px #0006}
+.restartBtn:hover{background:#526875;color:white}
+@media(min-width:820px) and (max-width:1366px) and (orientation:landscape){
+ #bunker .eventIllustration{max-height:110px;margin:4px 0 6px}
+ #bunker .card .chg{gap:4px;margin:5px 0}
+ #bunker .card .chg span{padding:2px 6px;font-size:13px}
+ #bunker .card .chg img{width:19px;height:19px}
+ #bunker .bkTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .restartBtn{font-size:13px;padding:6px 9px;min-height:36px}
+}
