@@ -22,15 +22,15 @@
     ['waterfilter', '정수 필터', 'water filter', 2, 'img', '매일 물 +4 · 깨끗한 강 3단계'],
     ['solar', '태양광 패널', 'solar panel', 2, 'img', '매일 전력 +6'],
     ['firstaid', '구급상자', 'first aid kit', 1, 'img', '치료할 때 건강 +30'],
-    ['flashlight', '손전등', 'flashlight', 1, '🔦', '탐사 위험 줄임'],
-    ['radio', '라디오', 'radio', 1, '📻', '바깥 무전 듣기 · 가족 찾기'],
+    ['flashlight', '손전등', 'flashlight', 1, 'img', '탐사 위험 줄임'],
+    ['radio', '라디오', 'radio', 1, 'img', '바깥 무전 듣기 · 가족 찾기'],
     ['meter', '환경 측정기', 'air checker', 1, 'img', '오염 조사(1단계)에 필요'],
-    ['notebook', '연구 노트', 'research notebook', 1, '📓', '하루 첫 오답 한 번 봐줌'],
+    ['notebook', '연구 노트', 'research notebook', 1, 'img', '하루 첫 오답 한 번 봐줌'],
     ['seeds', '씨앗 상자', 'seed box', 1, 'img', '초록 지구 3단계'],
     ['tools', '수리 도구', 'repair tools', 2, 'img', '고치기·깨끗한 강 2단계'],
-    ['suit', '방호복', 'safety suit', 2, '🦺', '안전한 탐사 · 차단 작업'],
-    ['map', '지도', 'map', 1, '🗺️', '탐사에서 더 많이 찾음'],
-    ['battery', '배터리', 'battery', 1, '🔋', '전력 +20'],
+    ['suit', '방호복', 'safety suit', 2, 'img', '안전한 탐사 · 차단 작업'],
+    ['map', '지도', 'map', 1, 'img', '탐사에서 더 많이 찾음'],
+    ['battery', '배터리', 'battery', 1, 'img', '전력 +20'],
     ['recycle', '분리수거 도구', 'recycling kit', 1, 'img', '쓰레기 없는 도시 1단계']
   ].map(a => ({ id: a[0], ko: a[1], en: a[2], slots: a[3], icon: a[4], use: a[5] }));
   const ITEM = {}; ITEMS.forEach(i => ITEM[i.id] = i);
@@ -267,9 +267,9 @@
   const STATS = [['air', '공기', '🌬️', '#5fb7ff'], ['water', '물', '💧', '#3a8cff'], ['power', '전력', '⚡', '#ffcc33'], ['food', '식량', '🍞', '#f39a4a'], ['health', '가족 건강', '❤️', '#ff5d6c'], ['pol', '외부 오염도', '☁️', '#9a8f86']];
 
   const ENDINGS = {
-    true: { ko: '진엔딩 · 다시 푸른 지구', img: 'stage4', text: '네 가지 복원 프로젝트를 모두 끝냈어요. 도시가 다시 푸르게 살아나요!' },
-    normal: { ko: '일반 엔딩 · 다시 시작하는 도시', img: 'stage3', text: '두 가지 이상 복원했어요. 안전한 곳부터 생활이 다시 시작돼요.' },
-    gray: { ko: '불완전 엔딩 · 회색빛 하늘', img: 'stage2', text: '살아남았지만 오염원이 많이 남았어요. 벙커를 정비하고 다시 도전해요.' }
+    true: { ko: '진엔딩 · 다시 푸른 지구', img: 'end_true', text: '네 가지 복원 프로젝트를 모두 끝냈어요. 도시가 다시 푸르게 살아나요!' },
+    normal: { ko: '일반 엔딩 · 다시 시작하는 도시', img: 'end_normal', text: '두 가지 이상 복원했어요. 안전한 곳부터 생활이 다시 시작돼요.' },
+    gray: { ko: '불완전 엔딩 · 회색빛 하늘', img: 'end_gray', text: '살아남았지만 오염원이 많이 남았어요. 벙커를 정비하고 다시 도전해요.' }
   };
 
   const api = { TILE, COLS, ROWS, W, H, SCAV_TIME, BAG, CHARS, ITEMS, ITEM, PLANS, genHouse, isBlocked, canStand, onHatch, rng, PROJECTS, EVENTS, eventFor, RULE, STATS, ENDINGS };

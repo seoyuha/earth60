@@ -225,3 +225,15 @@ body.touch .keysHelp{visibility:hidden}
   .q{font-size:20px}.choice{font-size:16px;padding:7px 10px}
   .timer{font-size:30px}
 }
+/* 새 그래픽(12-10) */
+.charPick button img{object-fit:contain;object-position:center bottom;background:linear-gradient(#e9f4f1,#fff)}
+.lbMe img.full{object-fit:contain;object-position:center bottom;background:#eef6f3}
+#overlay.dead{background:url(img/ui/retry_bg.jpg) center/cover no-repeat}
+#overlay.dead::before{content:"";position:absolute;inset:0;background:#0006}
+#overlay.dead #ovBody{position:relative;background:none;box-shadow:none;border:0}
+.deadBox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.deadHead{width:min(420px,80vw)}
+.deadPanel{background:url(img/ui/reason_panel.png) center/100% 100% no-repeat;color:#3a2a14;padding:34px 44px;width:min(520px,88vw);box-sizing:border-box}
+.imgBtn{border:0;background:none;padding:0;cursor:pointer;transition:transform .1s}
+.imgBtn img{width:min(300px,70vw);display:block}
+.imgBtn:hover{transform:scale(1.04)}.imgBtn:active{transform:scale(.97)}

@@ -11,9 +11,9 @@
   /* ---------- 공통 화면 도구 ---------- */
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
   function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), ms || 2200); }
-  function overlay(html) { if (html == null) { $('#overlay').classList.add('hidden'); return; } $('#ovBody').innerHTML = html; $('#overlay').classList.remove('hidden'); }
+  function overlay(html) { $('#overlay').classList.remove('dead'); if (html == null) { $('#overlay').classList.add('hidden'); return; } $('#ovBody').innerHTML = html; $('#overlay').classList.remove('hidden'); }
   function itemIcon(id, cls) { const it = E.ITEM[id]; return it.icon === 'img' ? '<img class="' + (cls || '') + '" src="img/items/' + id + '.png" alt="' + esc(it.ko) + '">' : '<span class="e">' + it.icon + '</span>'; }
-  const charImg = id => 'img/chars/' + id + '.png';
+  const charImg = id => 'img/chars/' + id + '.png', fullImg = id => 'img/chars/' + id + '_full.png';
   window.E60UI = { show, toast, esc, itemIcon, charImg };
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
@@ -63,7 +63,7 @@
   const S = { room: null, name: '', char: localStorage.getItem('e60char') || 'minu', resumeKey: '', run: null, paused: false, joined: false };
   window.E60S = S; window.E60SOCK = sock; // 점검용
   function renderCharPick() {
-    $('#charPick').innerHTML = E.CHARS.map(c => '<button data-c="' + c.id + '" class="' + (c.id === S.char ? 'on' : '') + '"><img src="' + charImg(c.id) + '" alt="">' + c.name + '<small>' + c.role + '</small></button>').join('');
+    $('#charPick').innerHTML = E.CHARS.map(c => '<button data-c="' + c.id + '" class="' + (c.id === S.char ? 'on' : '') + '"><img src="' + fullImg(c.id) + '" alt="">' + c.name + '<small>' + c.role + '</small></button>').join('');
     $('#charPick').querySelectorAll('button').forEach(b => b.onclick = () => { S.char = b.dataset.c; localStorage.setItem('e60char', S.char); renderCharPick(); if (S.joined) { sock.emit('char', S.char); renderLobbyMe(); } });
   }
   $('#btnEnter').onclick = () => { renderCharPick(); $('#inCode').value = localStorage.getItem('e60code') || ''; $('#inName').value = localStorage.getItem('e60name') || ''; $('#joinErr').textContent = ''; show('join'); setTimeout(() => $('#inCode').focus(), 50); };
@@ -111,7 +111,7 @@
   }
   function renderLobbyMe() {
     const c = E.CHARS.find(x => x.id === S.char);
-    $('#lbMe').innerHTML = '<img src="' + charImg(S.char) + '" alt=""><div><b style="font-size:20px">' + esc(S.name) + '</b><br><span class="muted">나는 ' + c.name + ' (' + c.role + ')</span></div><div style="flex:1"></div><button class="btn small" id="lbChange">캐릭터 바꾸기</button>';
+    $('#lbMe').innerHTML = '<img class="full" src="' + fullImg(S.char) + '" alt=""><div><b style="font-size:20px">' + esc(S.name) + '</b><br><span class="muted">나는 ' + c.name + ' (' + c.role + ')</span></div><div style="flex:1"></div><button class="btn small" id="lbChange">캐릭터 바꾸기</button>';
     $('#lbChange').onclick = () => { renderCharPick(); overlay('<h2>캐릭터 고르기</h2><div class="charPick" id="cp2"></div><div class="row"><span></span><button class="btn yellow" id="cpOk">확인</button></div>'); $('#cp2').innerHTML = $('#charPick').innerHTML; $('#cp2').querySelectorAll('button').forEach(b => b.onclick = () => { S.char = b.dataset.c; localStorage.setItem('e60char', S.char); sock.emit('char', S.char); $('#cp2').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderLobbyMe(); }); $('#cpOk').onclick = () => overlay(null); };
   }
   function renderLobbyList(list) { $('#lbList').innerHTML = list.length ? list.map(p => '<span><img src="' + charImg(p.char) + '" alt="">' + esc(p.name) + '</span>').join('') : '<span class="muted">친구들을 기다리는 중…</span>'; }
@@ -261,7 +261,8 @@
     sock.emit('run', { type: 'death', where }); save();
     snap({ ph: 'dead', reason });
     SFX.no();
-    overlay('<h2>☠ 연구소가 멈췄어요</h2><p style="font-size:18px">' + esc(reason) + '</p><p class="muted">처음 60초 대피부터 다시 시작해요. 이번엔 무엇을 먼저 챙길까요?</p><button class="btn yellow big" id="again">다시 도전 ▶</button>');
+    overlay('<div class="deadBox"><img class="deadHead" src="img/ui/retry_heading.png" alt="연구소가 멈췄어요"><div class="deadPanel"><p style="font-size:18px"><b>' + esc(reason) + '</b></p><p>처음 60초 대피부터 다시 시작해요. 이번엔 무엇을 먼저 챙길까요?</p></div><button class="imgBtn" id="again"><img src="img/ui/retry_button.png" alt="다시 도전"></button></div>');
+    $('#overlay').classList.add('dead');
     $('#again').onclick = () => { if (S.paused) return toast('선생님이 멈춰 두었어요.'); newRun(true); };
   }
 
@@ -291,7 +292,7 @@
     $('#bkProj').innerHTML = E.PROJECTS.map(p => '<div class="proj"><div class="nm"><span>' + p.icon + ' ' + p.ko + '</span><span>' + R.proj[p.id] + '/3</span></div><div class="st">' + [0, 1, 2].map(i => '<i class="' + (i < R.proj[p.id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
     $('#bkItems').innerHTML = E.ITEMS.filter(i => i.id !== 'water' && i.id !== 'food' && i.id !== 'battery').map(i => '<span class="inv ' + (has(i.id) ? '' : 'miss') + '" title="' + esc(i.use) + '">' + itemIcon(i.id) + esc(i.ko) + '</span>').join('') + (count('firstaid') > 1 ? '<span class="inv">구급상자 ×' + count('firstaid') + '</span>' : '');
     const stage = R.stats.pol > 75 ? 'stage1' : R.stats.pol > 50 ? 'stage2' : R.stats.pol > 25 ? 'stage3' : 'stage4';
-    $('#bkScene').style.backgroundImage = 'url(img/scene/' + (R.step === 'event' && e.img ? e.img : R.step === 'action' ? stage : 'bunker') + '.jpg)';
+    $('#bkScene').style.backgroundImage = 'url(img/scene/' + (R.step === 'event' ? '../events/day_' + String(E.EVENTS.indexOf(e) + 1).padStart(2, '0') : R.step === 'action' ? stage : 'bunker') + '.jpg)';
     renderCard();
   }
   function card(html) { $('#bkCard').innerHTML = html; }

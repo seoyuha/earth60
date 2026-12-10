@@ -23,11 +23,13 @@
 `qsource.js`가 공통 문제 은행(Firebase english-qbank, `qbank/g6`)을 30분마다 불러옵니다. 실패하면 마지막 저장본(`data/qbank-cache.json`), 그것도 없으면 함께 넣은 기본본(`qbank-seed.json`, 1~12단원)을 씁니다. 정답은 서버에만 있고 학생 기기로 보내지 않습니다.
 
 ## 그래픽 바꾸기
-같은 이름의 파일로 바꿔 넣으면 됩니다(지금은 기획 시안 PDF에서 잘라 낸 임시 그림).
-- `public/img/scene/title.jpg` — 첫 화면(800×490 비율). 버튼은 그림 위 투명 단추라 위치가 같아야 합니다. 위치가 바뀌면 `index.html`의 `.hot` 단추 `left/top/width/height`(%)를 고칩니다.
-- `public/img/scene/bunker.jpg` 벙커, `river.jpg`·`explore.jpg` 사건 그림, `stage1~4.jpg` 도시 회복 4단계(결말에도 사용)
-- `public/img/chars/minu|yuna|hana|doyun.png` — 캐릭터 얼굴(정사각형 권장)
-- `public/img/items/<id>.png` — 물품(배경 투명 PNG). 그림이 없는 물품(flashlight, radio, notebook, suit, map, battery)은 지금 이모지로 나옵니다. `public/shared.js` ITEMS에서 해당 물품의 그림 칸을 `'img'`로 바꾸고 PNG를 넣으면 그림으로 바뀝니다.
+같은 이름의 파일로 바꿔 넣으면 됩니다(12-10 earth60_FINAL_graphics 묶음 적용).
+- `public/img/scene/title.jpg` — 첫 화면(1600×980, 800×490 비율). 버튼은 그림 위 투명 단추라 위치가 같아야 합니다. 위치가 바뀌면 `index.html`의 `.hot` 단추 `left/top/width/height`(%)를 고칩니다.
+- `public/img/scene/bunker.jpg` 벙커, `stage1~4.jpg` 복원 작업 화면(오염도에 따라), `end_true|end_normal|end_gray.jpg` 결말 그림
+- `public/img/events/day_01~20.jpg` — 사건 20개 그림(shared.js EVENTS 순서와 같음, 10일 모드는 그중 골라 씀)
+- `public/img/chars/<id>.png` 얼굴, `<id>_full.png` 전신(캐릭터 고르기·집 안 가족), `<id>_suit.png` 방호복(대피할 때 내 캐릭터)
+- `public/img/items/<id>.png` — 물품 16종(배경 투명 PNG)
+- `public/img/ui/` — 다시 도전 화면(배경·제목·안내판·버튼)
 - 집 바닥·벽·가구는 `public/draw.js`에서 그립니다.
 
 ## 실행

@@ -8,7 +8,7 @@
   const IMG = {};
   function img(src) { if (!IMG[src]) { const i = new Image(); i.src = src; IMG[src] = i; } return IMG[src]; }
   E.ITEMS.forEach(it => { if (it.icon === 'img') img('img/items/' + it.id + '.png'); });
-  E.CHARS.forEach(c => img('img/chars/' + c.id + '.png'));
+  E.CHARS.forEach(c => { img('img/chars/' + c.id + '.png'); img('img/chars/' + c.id + '_full.png'); img('img/chars/' + c.id + '_suit.png'); });
   const ready = i => i && i.complete && i.naturalWidth > 0;
 
   const FLOOR = {
@@ -90,6 +90,24 @@
     if (it.slots === 2) { g.fillStyle = '#ff7a2f'; g.beginPath(); g.arc(s * 0.42, -s * 0.42, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('2', s * 0.42, -s * 0.42 + 1); }
     g.restore();
   }
+
+  // 전신 그림(발이 x,y). 그림이 없으면 동그라미 얼굴로 대신 그림
+  function drawSprite(g, charId, kind, x, y, h, opt) {
+    const im = IMG['img/chars/' + charId + '_' + kind + '.png'];
+    if (!ready(im)) return false;
+    const w = h * im.naturalWidth / im.naturalHeight;
+    g.save();
+    g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(x, y, Math.max(12, w * 0.42), 6, 0, 0, Math.PI * 2); g.fill();
+    if (opt && opt.me) { g.strokeStyle = '#ffe14d'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, Math.max(14, w * 0.5), 8, 0, 0, Math.PI * 2); g.stroke(); }
+    g.drawImage(im, x - w / 2, y - h, w, h);
+    if (opt && opt.label) {
+      g.font = 'bold 13px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const lw = g.measureText(opt.label).width + 14; g.fillStyle = opt.me ? 'rgba(255,214,0,.95)' : 'rgba(255,255,255,.92)';
+      round(g, x - lw / 2, y - h - 22, lw, 20, 9); g.fill(); g.fillStyle = '#222'; g.fillText(opt.label, x, y - h - 12);
+    }
+    g.restore();
+    return true;
+  }
   function drawPerson(g, charId, x, y, r, opt) {
     const im = IMG['img/chars/' + charId + '.png'], c = E.CHARS.find(c => c.id === charId) || E.CHARS[0];
     g.save();
@@ -123,9 +141,11 @@
     house.family.forEach(f => {
       if (taken.has(f.id)) return;
       const bob = Math.sin(t * 5 + f.x) * 2;
-      drawPerson(g, f.char, f.x, f.y + bob, 17, {});
+      const sp = drawSprite(g, f.char, 'full', f.x, f.y + 16, 50 + bob, {});
+      if (!sp) drawPerson(g, f.char, f.x, f.y + bob, 17, {});
+      const hy = sp ? f.y - 40 - bob : f.y - 27 + bob;
       g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#c62828'; g.lineWidth = 4;
-      g.strokeText('Help!', f.x, f.y - 27 + bob); g.fillStyle = '#ffeb3b'; g.fillText('Help!', f.x, f.y - 27 + bob);
+      g.strokeText('Help!', f.x, hy); g.fillStyle = '#ffeb3b'; g.fillText('Help!', f.x, hy);
     });
     // 벙커 화살표
     if (st.carry && st.carry.length) {
@@ -135,9 +155,9 @@
     }
     // 따라오는 가족
     const carryFam = (st.carry || []).filter(c => c.fam);
-    carryFam.forEach((c, i) => { const f = house.family.find(f => f.id === c.fam); if (f) drawPerson(g, f.char, st.px - 26 - i * 10, st.py + 8, 14, {}); });
+    carryFam.forEach((c, i) => { const f = house.family.find(f => f.id === c.fam); if (f && !drawSprite(g, f.char, 'full', st.px - 24 - i * 12, st.py + 16, 40, {})) drawPerson(g, f.char, st.px - 26 - i * 10, st.py + 8, 14, {}); });
     // 나
-    drawPerson(g, st.char || 'minu', st.px, st.py, 18, { me: true, bag: true, label: st.name || '나' });
+    if (!drawSprite(g, st.char || 'minu', 'suit', st.px, st.py + 18, 58, { me: true, label: st.name || '나' })) drawPerson(g, st.char || 'minu', st.px, st.py, 18, { me: true, bag: true, label: st.name || '나' });
     // 남은 시간이 적으면 유독가스
     if (st.t != null && st.t < 20) {
       const k = (20 - Math.max(0, st.t)) / 20;
@@ -146,5 +166,5 @@
       g.fillStyle = gr; g.fillRect(0, 0, E.W, E.H);
     }
   }
-  E.draw = { drawHouse, drawItem, drawPerson, img, IMG, ready, background };
+  E.draw = { drawHouse, drawItem, drawPerson, drawSprite, img, IMG, ready, background };
 })();
