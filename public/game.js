@@ -15,7 +15,18 @@
   function overlay(html) { if (html != null) clearAchievement(); $('#overlay').classList.remove('dead'); if (html == null) { $('#overlay').classList.add('hidden'); return; } $('#ovBody').innerHTML = html; $('#overlay').classList.remove('hidden'); }
   function itemIcon(id, cls) { const it = E.ITEM[id]; return it.icon === 'img' ? '<img class="' + (cls || '') + '" src="img/items/' + id + '.png" alt="' + esc(it.ko) + '">' : '<span class="e">' + it.icon + '</span>'; }
   const charImg = id => 'img/chars/' + id + '.png', fullImg = id => 'img/chars/' + id + '_full.png';
-  window.E60UI = { show, toast, esc, itemIcon, charImg };
+  // Endings use their own original illustrations; the character strip uses
+  // only the existing family sprites, never regenerated faces or costumes.
+  const castEndings = new Set(['true_hero','true_family','normal_empty','gray_alone','gray_family','space']);
+  function endingArtwork(id, cast = []) {
+    const en = E.ENDINGS[id] || E.ENDINGS.gray;
+    const known = new Set(E.CHARS.map(c=>c.id));
+    const roster = castEndings.has(id) ? [...new Set((Array.isArray(cast) ? cast : []).filter(c=>known.has(c)))].slice(0,4) : [];
+    const sprites = roster.length ? '<div class="endingCast" aria-label="함께한 가족 캐릭터">' + roster.map(c=>'<img src="img/chars/'+c+(id==='space'?'_suit':'_full')+'.png" alt="'+esc(E.CHARS.find(x=>x.id===c).name)+'">').join('')+'</div>' : '';
+    return '<div class="endingArt"><img class="endImg" src="img/scene/'+en.img+'.jpg" alt="'+esc(en.ko)+'">'+sprites+'</div>';
+  }
+  const endingTierBadge = (en) => en.img === 'end_v12_space' ? 'planet' : ({true:'medal_earth',normal:'medal_leaf',gray:'star',bad:'alert'}[en.tier] || 'star');
+  window.E60UI = { show, toast, esc, itemIcon, charImg, endingArtwork, endingTierBadge };
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
 
@@ -644,11 +655,12 @@
   function showEnding(resumed) {
     const R = S.run, en = E.ENDINGS[R.ending] || E.ENDINGS.gray;
     clearAchievement();
-    snap({ ph: 'ending', ending: R.ending, done: R.done, day: R.day, name: S.name });
+    const cast = (R.ending === 'true_hero' || R.ending === 'gray_alone') ? [S.char] : [S.char, ...(R.famChars || [])];
+    snap({ ph: 'ending', ending: R.ending, done: R.done, day: R.day, name: S.name, cast });
     if (!resumed) SFX.ok();
     show('bunker');
     renderBunker(true);
-    overlay('<img class="endImg" src="img/scene/' + en.img + '.jpg" alt=""><h2>' + esc(en.ko) + '</h2><p style="font-size:18px">' + esc(R.endText || en.text) + '</p>' + fateHtml(R) + '<p>완성한 프로젝트 <b>' + R.done + '/4</b> · ' + R.day + '일 생존</p><div class="endingMedals" aria-label="복원 프로젝트 결과">' + E.PROJECTS.map(p=>'<div class="'+(R.proj[p.id]>=3?'earned':'pending')+'">'+medal(p)+'<span>'+esc(p.ko)+'</span><b>'+R.proj[p.id]+'/3</b></div>').join('') + '</div><p class="muted">결말은 모두 ' + totalEndings() + '가지! 내가 찾은 결말 <b>' + seenEndings(R.ending) + '/' + totalEndings() + '</b> · 다시 도전해서 다른 이야기를 만나 볼까요?</p><button class="btn yellow big" id="again2">처음부터 다시 도전 ▶</button>');
+    overlay('<article class="endingLayout tier-'+esc(en.tier)+'" aria-label="결말"><header class="endingHeader"><img class="endingTierIcon" src="img/ui/hd/'+endingTierBadge(en)+'.png" alt=""><h2>'+esc(en.ko)+'</h2><span class="endingCollection">결말 도감 <b>'+seenEndings(R.ending)+' / '+totalEndings()+'</b></span></header><section class="endingVisual">'+endingArtwork(R.ending, cast)+'<div class="endingResult">완성한 프로젝트 <b>'+R.done+'/4</b> · '+R.day+'일 생존</div><div class="endingMedals" aria-label="복원 프로젝트 결과">'+E.PROJECTS.map(p=>'<div class="'+(R.proj[p.id]>=3?'earned':'pending')+'">'+medal(p)+'<span>'+esc(p.ko)+'</span><b>'+R.proj[p.id]+'/3</b></div>').join('')+'</div></section><section class="endingDetails"><p class="endingStory">'+esc(R.endText||en.text)+'</p>'+fateHtml(R)+'</section><footer class="endingFooter"><span>결말은 모두 '+totalEndings()+'가지! 다시 도전해서 다른 이야기를 만나 볼까요?</span><button class="btn yellow big" id="again2">처음부터 다시 도전 ▶</button></footer></article>');
     $('#again2').onclick = () => { if (S.paused) return toast('선생님이 멈춰 두었어요.'); newRun(true); };
   }
 })();

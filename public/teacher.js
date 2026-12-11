@@ -167,7 +167,7 @@
       else main += '<div class="qbox">☀ 아침 보고서를 읽는 중</div>';
       info.innerHTML = '<div class="sgrid"><div>' + statHtml + '<h4>🌍 프로젝트</h4>' + proj + '</div><div>' + main + '</div></div>';
     } else if (s.ph === 'dead') info.innerHTML = '<h2>☠ 쓰러졌어요</h2><p>' + esc(s.reason || '') + '</p><p>처음 60초 대피부터 다시 시작해요.</p>';
-    else if (s.ph === 'ending') info.innerHTML = '<h2>🏁 ' + esc((E.ENDINGS[s.ending] || {}).ko || '') + '</h2><img class="endImg" src="img/scene/' + ((E.ENDINGS[s.ending] || {}).img || 'stage1') + '.jpg"><p>프로젝트 ' + s.done + '/4 · ' + s.day + '일</p>';
+    else if (s.ph === 'ending') { const en=E.ENDINGS[s.ending]||E.ENDINGS.gray; info.innerHTML='<section class="teacherEnding tier-'+esc(en.tier)+'"><h2><img class="ui-icon" src="img/ui/hd/'+U.endingTierBadge(en)+'.png" alt=""> '+esc(en.ko)+'</h2>'+U.endingArtwork(s.ending, s.cast || [s.char])+'<div class="endingResult">프로젝트 <b>'+s.done+'/4</b> · '+s.day+'일 생존</div></section>'; }
     else info.innerHTML = '<h2>대기실에 있어요</h2>';
   }
   function specLoop(now) {

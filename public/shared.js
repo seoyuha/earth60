@@ -310,22 +310,22 @@
   // 결말 18가지. tier(true/normal/gray)는 순위·결과표용, id는 이야기
   const ENDINGS = {
     true: { tier: 'true', short: '진엔딩', ko: '진엔딩 · 다시 푸른 지구', img: 'end_true', text: '네 가지 복원 프로젝트를 모두 끝냈어요. 벙커 문을 열자 파란 하늘과 맑은 강이 우리를 반겨요. 도시가 다시 푸르게 살아나요!' },
-    true_hero: { tier: 'true', short: '진엔딩 · 영어 환경 영웅', ko: '진엔딩 · 영어 환경 영웅', img: 'end_true_s', text: '지구를 되살렸을 뿐 아니라 영어 미션도 거의 다 한 번에 맞혔어요! 세계 환경 회의에 초대받아 영어로 우리 도시의 복원 이야기를 들려줘요. "We saved our Earth together!"' },
-    true_family: { tier: 'true', short: '진엔딩 · 온 가족의 푸른 지구', ko: '진엔딩 · 온 가족의 푸른 지구', img: 'end_true_s', text: '한 명도 놓치지 않고 온 가족이 함께 벙커를 나왔어요. 강가에서 다 같이 소풍을 하며 약속해요. 다시는 지구를 아프게 하지 않기로!' },
-    normal_tired: { tier: 'normal', short: '일반 · 지친 영웅', ko: '일반 엔딩 · 지친 영웅', img: 'stage4', text: '네 가지 복원을 모두 끝냈지만 가족들이 너무 지쳤어요. 도시는 푸르게 돌아왔는데, 가족은 한동안 병원에서 쉬어야 해요. 다음엔 건강도 꼭 챙겨요!' },
-    normal_almost: { tier: 'normal', short: '일반 · 한 걸음 남은 지구', ko: '일반 엔딩 · 한 걸음 남은 지구', img: 'stage3', text: '세 가지 복원을 끝냈어요! 도시 대부분이 살아났지만 아직 {miss} 일이 남았어요. 이웃들과 힘을 모으면 곧 끝낼 수 있을 거예요.' },
-    normal_water: { tier: 'normal', short: '일반 · 강가의 마을', ko: '일반 엔딩 · 강가의 마을', img: 'stage2', text: '강이 다시 맑아졌어요. 물고기가 돌아오고 사람들이 강가에 모여 작은 마을을 다시 세워요. 깨끗한 물이 새로운 시작이 되었어요.' },
-    normal_green: { tier: 'normal', short: '일반 · 새싹 도시', ko: '일반 엔딩 · 새싹 도시', img: 'stage3', text: '우리가 심은 씨앗이 싹을 틔웠어요. 회색 거리 사이로 초록 새싹이 자라나고, 아이들이 나무 이름을 영어로 외우며 놀아요.' },
-    normal_air: { tier: 'normal', short: '일반 · 다시 보이는 별', ko: '일반 엔딩 · 다시 보이는 별', img: 'end_normal', text: '공장 연기가 멈추고 공기가 맑아졌어요. 그날 밤, 벙커 밖에서 몇 년 만에 처음으로 반짝이는 별을 보았어요.' },
-    normal_waste: { tier: 'normal', short: '일반 · 재활용 마을', ko: '일반 엔딩 · 재활용 마을', img: 'end_normal', text: '쓰레기 산이 사라지고 재활용 공장이 돌아가요. 버려진 물건으로 집과 놀이터를 다시 만드는 재활용 마을이 생겼어요.' },
-    normal_empty: { tier: 'normal', short: '일반 · 빈자리', ko: '일반 엔딩 · 빈자리', img: 'stage4', text: '네 가지 복원을 모두 끝내 도시는 다시 푸르러졌어요. 하지만 벙커를 떠난 {lost}의 자리는 비어 있어요. 어딘가에서 같은 하늘을 보고 있기를 바라며 창가에 꽃을 놓아 두어요.' },
-    gray_alone: { tier: 'gray', short: '불완전 · 홀로 남은 생존자', ko: '불완전 엔딩 · 홀로 남은 생존자', img: 'bunker', text: '가족들이 하나둘 벙커를 떠나고 혼자 남았어요. 텅 빈 벙커에서 라디오만 지지직거려요. 다음엔 물과 식량을 넉넉히 챙겨 모두를 지켜 내요.' },
-    space: { tier: 'gray', short: '특별 · 새로운 행성으로', ko: '특별 엔딩 · 새로운 행성으로', img: 'end_space', text: '지구의 오염은 끝내 걷히지 않았어요. 그때 라디오로 우주 정거장의 신호가 들려왔어요. 태양광으로 모은 전력으로 신호를 보내고, 가족과 함께 우주선에 올라 새로운 행성에 첫 집을 지어요. 하지만 창밖의 파란 지구를 볼 때마다 생각해요. "We will come back."' },
-    bad_storm: { tier: 'bad', short: '불행 · 지구의 분노', ko: '불행 엔딩 · 지구의 분노', img: 'end_storm', text: '오염이 끝까지 쌓이자 지구가 화를 냈어요. 하늘을 뒤덮은 거대한 폭풍이 몰아치고, 하루 만에 도시는 하얀 얼음에 덮였어요. 벙커의 불빛도 하나둘 꺼지고… 모두가 사라졌어요. 지구를 지키는 시간은 생각보다 짧아요. 다시 60초로 돌아가 이번엔 꼭 지구를 구해요!' },
-    bad: { tier: 'bad', short: '불행 · 멈춰 버린 지구', ko: '불행 엔딩 · 멈춰 버린 지구', img: 'stage1', text: '복원은 끝내 시작되지 못했어요. 오염은 더 짙어지고 벙커의 문은 다시 열리지 않았어요. 지구의 회복에 실패했어요… 하지만 이건 게임이에요! 영어 미션으로 에너지를 모아 처음부터 다시 지구를 구해 봐요.' },
-    normal_neighbors: { tier: 'normal', short: '일반 · 이웃과 함께', ko: '일반 엔딩 · 이웃과 함께 세운 마을', img: 'end_normal_s', text: '물이 부족할 때 이웃에게 나눠 준 그날을 이웃들은 잊지 않았어요. 벙커 밖으로 나오자 이웃들이 달려와 함께 복원을 도와요. 작은 친절이 마을 전체를 살렸어요.' },
-    gray_family: { tier: 'gray', short: '불완전 · 다시 만날 그날까지', ko: '불완전 엔딩 · 다시 만날 그날까지', img: 'stage2', text: '살아남았지만 아직 찾지 못한 가족이 있어요. 라디오를 켜 두고 매일 이름을 불러요. 다음엔 60초 안에 모두 함께 대피해요!' },
-    gray_one: { tier: 'gray', short: '불완전 · 작은 희망 하나', ko: '불완전 엔딩 · 작은 희망 하나', img: 'end_gray_s', text: '{done} 일은 끝냈어요! 하늘은 아직 회색이지만 작은 희망이 생겼어요. 더 많은 영어 미션으로 에너지를 모아 다시 도전해요.' },
+    true_hero: { tier: 'true', short: '진엔딩 · 영어 환경 영웅', ko: '진엔딩 · 영어 환경 영웅', img: 'end_v12_true_hero', text: '지구를 되살렸을 뿐 아니라 영어 미션도 거의 다 한 번에 맞혔어요! 세계 환경 회의에 초대받아 영어로 우리 도시의 복원 이야기를 들려줘요. "We saved our Earth together!"' },
+    true_family: { tier: 'true', short: '진엔딩 · 온 가족의 푸른 지구', ko: '진엔딩 · 온 가족의 푸른 지구', img: 'end_v12_true_family', text: '한 명도 놓치지 않고 온 가족이 함께 벙커를 나왔어요. 강가에서 다 같이 소풍을 하며 약속해요. 다시는 지구를 아프게 하지 않기로!' },
+    normal_tired: { tier: 'normal', short: '일반 · 지친 영웅', ko: '일반 엔딩 · 지친 영웅', img: 'end_v12_normal_tired', text: '네 가지 복원을 모두 끝냈지만 가족들이 너무 지쳤어요. 도시는 푸르게 돌아왔는데, 가족은 한동안 병원에서 쉬어야 해요. 다음엔 건강도 꼭 챙겨요!' },
+    normal_almost: { tier: 'normal', short: '일반 · 한 걸음 남은 지구', ko: '일반 엔딩 · 한 걸음 남은 지구', img: 'end_v12_normal_almost', text: '세 가지 복원을 끝냈어요! 도시 대부분이 살아났지만 아직 {miss} 일이 남았어요. 이웃들과 힘을 모으면 곧 끝낼 수 있을 거예요.' },
+    normal_water: { tier: 'normal', short: '일반 · 강가의 마을', ko: '일반 엔딩 · 강가의 마을', img: 'end_v12_normal_water', text: '강이 다시 맑아졌어요. 물고기가 돌아오고 사람들이 강가에 모여 작은 마을을 다시 세워요. 깨끗한 물이 새로운 시작이 되었어요.' },
+    normal_green: { tier: 'normal', short: '일반 · 새싹 도시', ko: '일반 엔딩 · 새싹 도시', img: 'end_v12_normal_green', text: '우리가 심은 씨앗이 싹을 틔웠어요. 회색 거리 사이로 초록 새싹이 자라나고, 아이들이 나무 이름을 영어로 외우며 놀아요.' },
+    normal_air: { tier: 'normal', short: '일반 · 다시 보이는 별', ko: '일반 엔딩 · 다시 보이는 별', img: 'end_v12_normal_air', text: '공장 연기가 멈추고 공기가 맑아졌어요. 그날 밤, 벙커 밖에서 몇 년 만에 처음으로 반짝이는 별을 보았어요.' },
+    normal_waste: { tier: 'normal', short: '일반 · 재활용 마을', ko: '일반 엔딩 · 재활용 마을', img: 'end_v12_normal_waste', text: '쓰레기 산이 사라지고 재활용 공장이 돌아가요. 버려진 물건으로 집과 놀이터를 다시 만드는 재활용 마을이 생겼어요.' },
+    normal_empty: { tier: 'normal', short: '일반 · 빈자리', ko: '일반 엔딩 · 빈자리', img: 'end_v12_normal_empty', text: '네 가지 복원을 모두 끝내 도시는 다시 푸르러졌어요. 하지만 벙커를 떠난 {lost}의 자리는 비어 있어요. 어딘가에서 같은 하늘을 보고 있기를 바라며 창가에 꽃을 놓아 두어요.' },
+    gray_alone: { tier: 'gray', short: '불완전 · 홀로 남은 생존자', ko: '불완전 엔딩 · 홀로 남은 생존자', img: 'end_v12_gray_alone', text: '가족들이 하나둘 벙커를 떠나고 혼자 남았어요. 텅 빈 벙커에서 라디오만 지지직거려요. 다음엔 물과 식량을 넉넉히 챙겨 모두를 지켜 내요.' },
+    space: { tier: 'gray', short: '특별 · 새로운 행성으로', ko: '특별 엔딩 · 새로운 행성으로', img: 'end_v12_space', text: '지구의 오염은 끝내 걷히지 않았어요. 그때 라디오로 우주 정거장의 신호가 들려왔어요. 태양광으로 모은 전력으로 신호를 보내고, 가족과 함께 우주선에 올라 새로운 행성에 첫 집을 지어요. 하지만 창밖의 파란 지구를 볼 때마다 생각해요. "We will come back."' },
+    bad_storm: { tier: 'bad', short: '불행 · 지구의 분노', ko: '불행 엔딩 · 지구의 분노', img: 'end_v12_bad_storm', text: '오염이 끝까지 쌓이자 지구가 화를 냈어요. 하늘을 뒤덮은 거대한 폭풍이 몰아치고, 하루 만에 도시는 하얀 얼음에 덮였어요. 벙커의 불빛도 하나둘 꺼지고… 모두가 사라졌어요. 지구를 지키는 시간은 생각보다 짧아요. 다시 60초로 돌아가 이번엔 꼭 지구를 구해요!' },
+    bad: { tier: 'bad', short: '불행 · 멈춰 버린 지구', ko: '불행 엔딩 · 멈춰 버린 지구', img: 'end_v12_bad', text: '복원은 끝내 시작되지 못했어요. 오염은 더 짙어지고 벙커의 문은 다시 열리지 않았어요. 지구의 회복에 실패했어요… 하지만 이건 게임이에요! 영어 미션으로 에너지를 모아 처음부터 다시 지구를 구해 봐요.' },
+    normal_neighbors: { tier: 'normal', short: '일반 · 이웃과 함께', ko: '일반 엔딩 · 이웃과 함께 세운 마을', img: 'end_v12_normal_neighbors', text: '물이 부족할 때 이웃에게 나눠 준 그날을 이웃들은 잊지 않았어요. 벙커 밖으로 나오자 이웃들이 달려와 함께 복원을 도와요. 작은 친절이 마을 전체를 살렸어요.' },
+    gray_family: { tier: 'gray', short: '불완전 · 다시 만날 그날까지', ko: '불완전 엔딩 · 다시 만날 그날까지', img: 'end_v12_gray_family', text: '살아남았지만 아직 찾지 못한 가족이 있어요. 라디오를 켜 두고 매일 이름을 불러요. 다음엔 60초 안에 모두 함께 대피해요!' },
+    gray_one: { tier: 'gray', short: '불완전 · 작은 희망 하나', ko: '불완전 엔딩 · 작은 희망 하나', img: 'end_v12_gray_one', text: '{done} 일은 끝냈어요! 하늘은 아직 회색이지만 작은 희망이 생겼어요. 더 많은 영어 미션으로 에너지를 모아 다시 도전해요.' },
     gray: { tier: 'gray', short: '불완전 엔딩', ko: '불완전 엔딩 · 회색빛 하늘', img: 'end_gray', text: '살아남았지만 오염원이 많이 남았어요. 벙커를 정비하고 다시 도전해요.' },
     normal: { tier: 'normal', short: '일반 엔딩', ko: '일반 엔딩 · 다시 시작하는 도시', img: 'end_normal', text: '두 가지 이상 복원했어요. 안전한 곳부터 생활이 다시 시작돼요.' }
   };
@@ -342,6 +342,9 @@
     else if (n >= 4) id = health < 30 ? 'normal_tired' : run.qTot >= 15 && acc >= 0.9 ? 'true_hero' : !missing ? 'true_family' : 'true';
     else if (n === 3) id = 'normal_almost';
     else if (n === 2 && flags.includes('kind')) id = 'normal_neighbors';
+    // A green + waste partnership builds the recycling village, while other
+    // two-project pairs keep the original priority and neighbor story.
+    else if (n === 2 && ids.includes('waste') && ids.includes('green')) id = 'normal_waste';
     else if (n === 2) id = ['water', 'green', 'air', 'waste'].map(k => 'normal_' + k).find(k => ids.includes(k.slice(7)));
     else if (n <= 1 && ((run.items || []).includes('radio') || flags.includes('answered')) && (run.items || []).includes('solar') && ((run.stats && run.stats.power) || 0) >= 50 && (run.stats.pol || 0) >= 60) id = 'space';
     else if (n === 0 && ((run.stats && run.stats.pol) || 0) >= (flags.includes('parking') ? 90 : 98)) id = 'bad_storm';
